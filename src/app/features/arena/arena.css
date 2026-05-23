@@ -1,0 +1,174 @@
+.arena-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  padding: 1rem;
+  box-sizing: border-box;
+  background-image: 
+    linear-gradient(45deg, rgba(255, 0, 77, 0.05) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(0, 208, 255, 0.05) 25%, transparent 25%);
+  background-size: 40px 40px;
+}
+
+.enemy-zone, .player-zone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 1rem;
+  border: 4px solid var(--text-main);
+  background-color: rgba(0,0,0,0.6);
+  position: relative;
+  box-shadow: 8px 8px 0px rgba(0, 208, 255, 0.5);
+}
+
+.enemy-zone {
+  border-color: var(--accent-red);
+  box-shadow: 8px 8px 0px rgba(255, 0, 77, 0.5);
+  margin-bottom: 0.5rem;
+}
+
+.player-zone {
+  border-color: var(--accent-blue);
+  margin-top: 0.5rem;
+}
+
+.zone-label {
+  position: absolute;
+  top: -15px;
+  left: 20px;
+  background: var(--text-main);
+  color: var(--bg-dark);
+  padding: 0.2rem 1rem;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  transform: skew(-10deg);
+  z-index: 2;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  min-height: 150px;
+}
+
+/* Escalar las cartas para que quepan */
+.card-wrapper {
+  position: relative;
+  transform: scale(0.6);
+  transform-origin: center;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.slot {
+  width: 140px;
+  height: 200px;
+  border: 2px dashed rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+}
+
+.empty-slot {
+  opacity: 0.3;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* HP Bar UI */
+.hp-bar-container {
+  position: absolute;
+  top: -30px;
+  left: 0;
+  width: 100%;
+  height: 20px;
+  background: #222;
+  border: 3px solid #fff;
+  z-index: 10;
+  transform: scale(1.5); /* Contrarrestar el scale del wrapper */
+}
+
+.hp-bar {
+  height: 100%;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.hp-text {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  top: 0;
+  left: 0;
+  font-size: 10px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 1px 1px 0 #000;
+  line-height: 14px;
+}
+
+/* Interactividad */
+.slot.selectable:hover .card-wrapper {
+  transform: scale(0.65) translateY(-10px);
+}
+
+.slot.selected-attacker {
+  border-color: var(--accent-yellow);
+  box-shadow: 0 0 20px var(--accent-yellow) inset;
+}
+
+.slot.targetable:hover {
+  border-color: var(--accent-red);
+  box-shadow: 0 0 20px var(--accent-red) inset;
+}
+
+/* HUD CENTRAL */
+.battle-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: var(--text-main);
+  color: var(--bg-dark);
+  font-weight: 900;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  transform: skew(-5deg);
+  margin: 1rem 0;
+  box-shadow: 6px 6px 0px var(--accent-yellow);
+}
+
+.player-turn {
+  color: var(--accent-blue);
+}
+
+.action-btn {
+  transform: skew(10deg);
+  font-size: 1rem;
+  padding: 0.5rem 1rem;
+}
+
+.loading-state, .game-over-overlay {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: rgba(0,0,0,0.9);
+  z-index: 100;
+}
+
+.game-over-overlay h1 {
+  font-size: 4rem;
+  color: var(--accent-yellow);
+  text-shadow: 4px 4px 0 var(--accent-red);
+}

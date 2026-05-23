@@ -1,0 +1,337 @@
+.deck-builder-page {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.btn-secondary {
+  color: var(--text-main);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 0.3s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.save-btn {
+  width: auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.header h1 {
+  font-size: 3rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  transform: skew(-5deg);
+  color: var(--color-yellow);
+  text-shadow: 4px 4px 0 var(--border-color);
+  margin-bottom: 0.5rem;
+}
+
+.header p {
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.deck-preview {
+  width: fit-content;
+  margin: 0 auto 3rem auto;
+  padding: 1rem 1.5rem 1.5rem 1.5rem;
+  text-align: center;
+}
+
+.deck-preview h3 {
+  margin-bottom: 1rem;
+  color: var(--text-main);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 1.2rem;
+  text-shadow: 2px 2px 0 var(--color-blue);
+  transform: skew(-2deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.counter {
+  font-size: 1rem;
+  background: var(--border-color);
+  color: var(--bg-dark);
+  padding: 0.1rem 0.6rem;
+  transform: skew(0deg);
+  transition: background 0.3s, color 0.3s;
+}
+
+.counter.full {
+  background: var(--accent-green, #00ff7f);
+  color: #000;
+  box-shadow: 0 0 12px var(--accent-green, #00ff7f);
+}
+
+.preview-slots {
+  display: grid;
+  grid-template-columns: repeat(5, 120px);
+  gap: 1.2rem;
+  justify-content: center;
+  max-height: none;
+  overflow: visible;
+  padding: 0.5rem;
+  margin: 0 auto;
+}
+
+.slot {
+  width: 120px;
+  height: 160px;
+  border: 3px solid var(--border-color);
+  background: var(--bg-input);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 4px 4px 0 var(--border-color);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  transition: border-color 0.2s;
+}
+
+.slot-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.slot-content img {
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
+  filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.5));
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.slot-content img:hover {
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 6px var(--accent-red));
+}
+
+.slot-content span {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.slot-empty span {
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2rem;
+  justify-items: center;
+}
+
+.card-wrapper {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.card-wrapper:hover:not(.disabled) {
+  transform: translateY(-5px);
+}
+
+.card-wrapper.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(80%);
+}
+
+.card-wrapper.selected {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 4px var(--primary-color);
+  border-radius: 16px;
+}
+
+.selection-overlay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  background: var(--primary-color);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 30vh;
+  color: var(--text-muted);
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  border-left-color: var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ════════════════════════════════════
+   MODALES PERSONA 5
+════════════════════════════════════ */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.2s ease;
+}
+
+.error-backdrop {
+  background: rgba(30, 0, 10, 0.88);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal-card {
+  background: var(--bg-dark, #0d0d0d);
+  border: 4px solid var(--border-color, #111);
+  padding: 2.5rem 3rem;
+  text-align: center;
+  position: relative;
+  max-width: 440px;
+  width: 90%;
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  animation: slideUp 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px) scale(0.95); opacity: 0; }
+  to   { transform: translateY(0)     scale(1);    opacity: 1; }
+}
+
+/* ── Modal de éxito (verde neón) ─── */
+.success-modal {
+  border-color: #00ff7f;
+  box-shadow: 0 0 0 2px #000, 8px 8px 0 #00ff7f;
+}
+
+.modal-icon {
+  font-size: 3.5rem;
+  line-height: 1;
+  color: #00ff7f;
+  text-shadow: 0 0 20px #00ff7f, 0 0 40px #00ff7f;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.modal-title {
+  font-family: 'Outfit', 'Black Han Sans', sans-serif;
+  font-weight: 900;
+  font-size: 2rem;
+  text-transform: uppercase;
+  color: #00ff7f;
+  text-shadow: 3px 3px 0 #000;
+  transform: skew(-4deg);
+  margin-bottom: 0.75rem;
+}
+
+.modal-body {
+  color: var(--text-main, #fff);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.modal-body strong {
+  color: #ffe600;
+}
+
+.modal-btn {
+  width: auto;
+  padding: 0.8rem 2.5rem;
+  font-size: 1.1rem;
+  background: #00ff7f;
+  color: #000;
+  border-color: #000;
+  box-shadow: 4px 4px 0 #000;
+  transform: skew(-6deg);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.modal-btn:hover {
+  transform: skew(-6deg) translateY(-3px);
+  box-shadow: 6px 6px 0 #000;
+}
+
+.modal-btn:active {
+  transform: skew(-6deg) translateY(1px);
+  box-shadow: 2px 2px 0 #000;
+}
+
+/* ── Modal de error (rojo neón) ─── */
+.error-modal {
+  border-color: #ff004d;
+  box-shadow: 0 0 0 2px #000, 8px 8px 0 #ff004d;
+}
+
+.error-icon {
+  color: #ff004d;
+  text-shadow: 0 0 20px #ff004d, 0 0 40px #ff004d;
+}
+
+.error-title {
+  color: #ff004d;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.error-btn {
+  background: #ff004d;
+  color: #fff;
+  border-color: #000;
+  box-shadow: 4px 4px 0 #000;
+}
+

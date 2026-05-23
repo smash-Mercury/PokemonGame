@@ -1,0 +1,85 @@
+<div *ngIf="loading" class="loading-state">
+  <div class="spinner"></div>
+  <p>Generando Campo de Batalla...</p>
+</div>
+
+<div class="arena-container" *ngIf="!loading && state">
+  
+  <!-- ESTADO DE JUEGO TERMINADO -->
+  <div class="game-over-overlay" *ngIf="state.isGameOver">
+    <h1>{{ state.winner === 'player1' ? '¡HAS GANADO!' : '¡HAS PERDIDO!' }}</h1>
+    <button onclick="window.location.reload()" class="btn-primary">Jugar de Nuevo</button>
+  </div>
+
+  <!-- ZONA DEL RIVAL (Arriba) -->
+  <div class="enemy-zone">
+    <div class="zone-label">Rival - Retaguardia</div>
+    <div class="row rearguard">
+      <div class="slot" *ngFor="let card of state.player2.rearguard; let i = index">
+        <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card}"></ng-container>
+      </div>
+    </div>
+    
+    <div class="zone-label">Rival - Vanguardia</div>
+    <div class="row vanguard">
+      <div class="slot" *ngFor="let card of state.player2.vanguard; let i = index"
+           (click)="selectDefender(i, card)"
+           [class.targetable]="selectedAttackerIndex !== null && card">
+        <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card}"></ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD CENTRAL -->
+  <div class="battle-hud">
+    <div class="turn-indicator" [class.player-turn]="state.currentTurn === 'player1'">
+      {{ state.currentTurn === 'player1' ? 'TU TURNO' : 'TURNO RIVAL' }}
+    </div>
+    <div class="phase-indicator">
+      Fase: {{ getPhaseName(state.turnPhase) }} (Turno {{ state.turnNumber }})
+    </div>
+    <div class="controls">
+      <button class="btn-primary action-btn" 
+              (click)="nextPhase()" 
+              [disabled]="state.currentTurn !== 'player1'">
+        Siguiente Fase ⏭️
+      </button>
+    </div>
+  </div>
+
+  <!-- ZONA DEL JUGADOR (Abajo) -->
+  <div class="player-zone">
+    <div class="zone-label">Tu Vanguardia</div>
+    <div class="row vanguard">
+      <div class="slot" *ngFor="let card of state.player1.vanguard; let i = index"
+           (click)="selectAttacker(i, card)"
+           [class.selected-attacker]="selectedAttackerIndex === i"
+           [class.selectable]="state.currentTurn === 'player1' && state.turnPhase === 'BATTLE_PHASE' && card">
+        <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card}"></ng-container>
+      </div>
+    </div>
+    
+    <div class="zone-label">Tu Retaguardia</div>
+    <div class="row rearguard">
+      <div class="slot" *ngFor="let card of state.player1.rearguard; let i = index">
+        <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card}"></ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLANTILLA REUTILIZABLE PARA LAS CARTAS -->
+  <ng-template #cardTemplate let-card="card">
+    <div class="card-wrapper" *ngIf="card">
+      <div class="hp-bar-container">
+        <div class="hp-bar" 
+             [style.width.%]="getHpPercentage(card)"
+             [style.background-color]="getHpColor(getHpPercentage(card))">
+        </div>
+        <span class="hp-text">{{ card.currentHp }} / {{ card.hp }}</span>
+      </div>
+      <app-pokemon-card [card]="card"></app-pokemon-card>
+    </div>
+    <div class="empty-slot" *ngIf="!card">Vacio</div>
+  </ng-template>
+
+</div>

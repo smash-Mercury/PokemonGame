@@ -1,0 +1,287 @@
+:host {
+  display: block;
+  perspective: 1000px;
+  width: 280px;
+}
+
+.card-container {
+  width: 100%;
+  min-height: 420px;
+  position: relative;
+  border-width: 4px;
+  border-style: solid;
+  border-color: var(--type-color-oklch, var(--border-color));
+  padding: 1rem;
+  overflow: hidden;
+  border-radius: 0px;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+  transform-style: preserve-3d;
+  
+  /* Glassmorphism base */
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+/* Light mode card bg */
+body.light-mode .card-container {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 6px 6px 0px var(--border-color);
+}
+
+body.light-mode .card-container:hover {
+  box-shadow: 12px 12px 0px var(--border-color);
+}
+
+/* Dark mode card bg */
+body.dark-mode .card-container {
+  background: rgba(15, 23, 42, 0.55);
+  box-shadow: 0 0 15px var(--type-color-oklch);
+}
+
+body.dark-mode .card-container:hover {
+  box-shadow: 0 0 30px var(--type-color-oklch), 0 0 15px var(--type-color-oklch);
+}
+
+/* Glare overlay for holographic effect */
+.glare-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  mix-blend-mode: color-dodge;
+  transition: opacity 0.15s ease-out;
+  border-radius: 0px;
+}
+
+.card-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  height: 100%;
+  transform: translateZ(30px); /* Hace que el contenido flote sobre la carta para efecto 3D */
+  transform-style: preserve-3d;
+}
+
+/* Cabecera (Top Bar) */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 3px solid var(--border-color);
+  padding-bottom: 0.4rem;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.pokemon-name {
+  font-size: 1.35rem;
+  font-weight: 900;
+  margin: 0;
+  color: var(--text-main);
+  text-transform: uppercase;
+  transform: skew(-8deg);
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.15);
+}
+
+body.dark-mode .pokemon-name {
+  text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.1);
+}
+
+.rarity-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--type-color-oklch);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hp-badge {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--text-main);
+  font-family: monospace;
+}
+
+.hp-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--type-color-oklch);
+}
+
+.type-icon-badge {
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 0.15rem 0.5rem;
+  text-shadow: 1px 1px 0 #000;
+  border: 2px solid var(--border-color);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+/* Ilustración */
+.card-image-wrapper {
+  height: 155px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 3px solid var(--type-color-oklch);
+  background: rgba(0, 0, 0, 0.25);
+  position: relative;
+  /* Cortes diagonales y afilados */
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  overflow: hidden;
+  transform: translateZ(10px);
+}
+
+body.light-mode .card-image-wrapper {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(241, 245, 249, 0.8));
+}
+
+body.dark-mode .card-image-wrapper {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.9));
+  box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.1);
+}
+
+.pokemon-img {
+  max-height: 135px;
+  max-width: 90%;
+  filter: drop-shadow(5px 5px 0px rgba(0, 0, 0, 0.4));
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card-container:hover .pokemon-img {
+  transform: scale(1.12) rotate(1.5deg);
+}
+
+/* Barra de Estadísticas (Stats) */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  transform: translateZ(15px);
+}
+
+.stat-box {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2px solid var(--border-color);
+  padding: 0.4rem 0.6rem;
+  /* Cortes diagonales y afilados */
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+body.light-mode .stat-box {
+  background: rgba(241, 245, 249, 0.8);
+  box-shadow: 2px 2px 0 var(--border-color);
+}
+
+body.dark-mode .stat-box {
+  background: rgba(15, 23, 42, 0.5);
+  border-color: var(--type-color-oklch);
+  box-shadow: 0 0 5px var(--type-color-oklch);
+}
+
+.stat-icon {
+  font-size: 1rem;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-left: auto;
+}
+
+/* Habilidad Especial */
+.ability-box {
+  border: 2px solid var(--border-color);
+  padding: 0.6rem;
+  text-align: center;
+  position: relative;
+  /* Cortes diagonales asimétricos */
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transform: translateZ(15px);
+}
+
+body.light-mode .ability-box {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 2px 2px 0 var(--border-color);
+}
+
+body.dark-mode .ability-box {
+  background: rgba(30, 41, 59, 0.45);
+  border-color: var(--type-color-oklch);
+  box-shadow: 0 0 5px var(--type-color-oklch);
+}
+
+.ability-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 0.15rem;
+  letter-spacing: 0.5px;
+}
+
+.ability-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--type-color-oklch);
+  margin: 0;
+}
+
+/* Pie de Carta */
+.card-footer {
+  margin-top: auto;
+  border-top: 2px solid var(--border-color);
+  padding-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transform: translateZ(5px);
+}
+
+.flavor-text {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+  margin: 0;
+  text-align: center;
+}
+
+.footer-meta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.card-id {
+  font-family: monospace;
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--text-muted);
+}

@@ -1,1 +1,170 @@
 /* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Saturated Comic Colors */
+  --color-yellow: #FFE600;
+  --color-red: #FF004D;
+  --color-blue: #00D0FF;
+  --color-green: #00FF00;
+  --color-purple: #B000FF;
+  --color-pink: #FF009D;
+  
+  --primary-color: var(--color-red);
+  --primary-hover: #D4003F;
+  --accent-color: var(--color-yellow);
+  
+  --error-color: var(--color-red);
+  
+  /* Symmetrical chamfer cut for buttons */
+  --btn-clip: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+}
+
+body.light-mode {
+  --bg-dark: #FFFFFF; 
+  --bg-card: #FFFFFF; 
+  --bg-input: #F1F5F9;
+  
+  --text-main: #0f172a; 
+  --text-muted: #475569; 
+  
+  --border-color: #0f172a;
+  
+  /* Comic Solid Shadows */
+  --panel-shadow: 6px 6px 0px var(--border-color);
+  --btn-shadow: 4px 4px 0px var(--border-color);
+  
+  background-color: var(--bg-dark);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)), url('/images/PokeFondo2.png');
+  background-repeat: repeat;
+  background-size: 150px;
+  background-position: center center;
+  background-attachment: fixed;
+}
+
+body.dark-mode {
+  --bg-dark: #0f172a; 
+  --bg-card: #1e293b; 
+  --bg-input: #0f172a;
+  
+  --text-main: #f8fafc; 
+  --text-muted: #cbd5e1; 
+  
+  --border-color: #f8fafc;
+  
+  /* Neon Glow Shadows */
+  --panel-shadow: 0 0 15px var(--color-blue), inset 0 0 10px var(--color-blue);
+  --btn-shadow: 0 0 10px var(--color-yellow);
+
+  background-color: var(--bg-dark);
+  background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('/images/PokeFondo2.png');
+  background-repeat: repeat;
+  background-size: 150px;
+  background-position: center center;
+  background-attachment: fixed;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  position: relative;
+  z-index: 0;
+  font-weight: 500;
+}
+
+/* Comic Panel Style (Replaces glass-panel) */
+.comic-panel {
+  background: var(--bg-card);
+  border: 3px solid var(--border-color);
+  box-shadow: var(--panel-shadow);
+  position: relative;
+  overflow: hidden;
+  /* Hard angles */
+  border-radius: 0;
+}
+
+/* Global Form Styles */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.form-group input {
+  padding: 0.75rem 1rem;
+  border: 3px solid var(--border-color);
+  border-radius: 0;
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-size: 1rem;
+  font-weight: 600;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: var(--accent-color);
+  box-shadow: var(--btn-shadow);
+  transform: translateY(-2px);
+}
+
+/* Base Buttons */
+.btn-primary, .btn-secondary {
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  clip-path: var(--btn-clip);
+  position: relative;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--text-main);
+  color: var(--bg-card);
+}
+
+.btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled) {
+  background: var(--accent-color);
+  color: #000;
+  transform: scale(1.05);
+}
+
+.btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.btn-primary:disabled, .btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  filter: grayscale(100%);
+}

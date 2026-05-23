@@ -1,0 +1,28 @@
+<div class="collection-page">
+  <div class="top-bar" style="display: flex; justify-content: space-between; margin-bottom: 1rem; align-items: center; gap: 1rem;">
+    <a routerLink="/deck-builder" class="btn-primary" style="text-decoration: none; padding: 0.8rem 2rem;">⚔️ Armar Mazo</a>
+    <a routerLink="/arena" class="btn-primary" style="text-decoration: none; padding: 0.8rem 2rem; background: var(--accent-red); margin-right: auto; box-shadow: 4px 4px 0 var(--accent-yellow);">🔥 ¡ENTRAR A LA ARENA!</a>
+    <a routerLink="/settings" class="btn-secondary" style="width: auto; text-decoration: none;">⚙️ Ajustes</a>
+  </div>
+  
+  <div class="header">
+    <h1>Tu Colección</h1>
+    <p>Cartas descubiertas listas para el duelo</p>
+  </div>
+
+  <!-- ESTADO 1: Cargando -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Buscando en la Pokédex y conectando con Supabase...</p>
+  </div>
+
+  <!-- ESTADO 2: Cargado SIN cartas -->
+  <div *ngIf="!loading && cards.length === 0" class="empty-state">
+    <p>No tienes cartas en tu colección todavía.</p>
+  </div>
+
+  <!-- ESTADO 3: Cargado CON cartas -->
+  <div *ngIf="!loading && cards.length > 0" class="cards-grid">
+    <app-pokemon-card *ngFor="let card of cards" [card]="card"></app-pokemon-card>
+  </div>
+</div>

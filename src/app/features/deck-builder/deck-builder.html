@@ -1,0 +1,83 @@
+<div class="deck-builder-page">
+
+  <!-- ╔══════════════════════════════╗ -->
+  <!-- ║     MODAL DE ÉXITO           ║ -->
+  <!-- ╚══════════════════════════════╝ -->
+  <div class="modal-backdrop" *ngIf="showSuccessModal" (click)="closeSuccessModal()">
+    <div class="modal-card success-modal" (click)="$event.stopPropagation()">
+      <div class="modal-icon">✔</div>
+      <h2 class="modal-title">¡Mazo guardado!</h2>
+      <p class="modal-body">Tu mazo de <strong>{{ DECK_SIZE }} cartas</strong> fue guardado exitosamente en Supabase.<br>¡Ya puedes entrar a la Arena!</p>
+      <button class="btn-primary modal-btn" (click)="closeSuccessModal()">¡Aceptar!</button>
+    </div>
+  </div>
+
+  <!-- ╔══════════════════════════════╗ -->
+  <!-- ║     MODAL DE ERROR           ║ -->
+  <!-- ╚══════════════════════════════╝ -->
+  <div class="modal-backdrop error-backdrop" *ngIf="saveError" (click)="closeErrorModal()">
+    <div class="modal-card error-modal" (click)="$event.stopPropagation()">
+      <div class="modal-icon error-icon">✖</div>
+      <h2 class="modal-title error-title">¡Error al guardar!</h2>
+      <p class="modal-body">{{ saveError }}</p>
+      <button class="btn-primary modal-btn error-btn" (click)="closeErrorModal()">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="top-bar">
+    <a routerLink="/home" class="btn-secondary">← Volver</a>
+    <button class="btn-primary save-btn" 
+            [disabled]="!isDeckFull || saving"
+            (click)="saveDeck()">
+      {{ saving ? 'Guardando...' : '💾 Guardar Mazo (' + selectedCards.length + '/' + DECK_SIZE + ')' }}
+    </button>
+  </div>
+
+  <div class="header">
+    <h1>Arma tu Mazo</h1>
+    <p>Selecciona exactamente <strong>{{ DECK_SIZE }} Pokémon</strong> de los 20 disponibles</p>
+  </div>
+
+  <!-- Panel de preview del mazo con 15 slots -->
+  <div class="deck-preview comic-panel">
+    <h3>Mazo Actual <span class="counter" [class.full]="isDeckFull">{{ selectedCards.length }}/{{ DECK_SIZE }}</span></h3>
+    <div class="preview-slots">
+      <div class="slot" *ngFor="let card of deckSlots">
+        <div class="slot-content" *ngIf="card">
+          <img [src]="card.image" [alt]="card.name" (click)="toggleSelection(card)" title="Clic para quitar">
+          <span>{{ card.name | titlecase }}</span>
+        </div>
+        <div class="slot-empty" *ngIf="!card">
+          <span>+</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTADO 1: Cargando -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando 20 Pokémon de la Primera Generación...</p>
+  </div>
+
+  <!-- ESTADO 2: Cargado SIN cartas -->
+  <div *ngIf="!loading && availableCards.length === 0" class="empty-state">
+    <p>No se encontraron cartas disponibles para armar tu mazo.</p>
+  </div>
+
+  <!-- ESTADO 3: Cargado CON cartas -->
+  <div *ngIf="!loading && availableCards.length > 0" class="cards-grid">
+    <div class="card-wrapper" 
+         *ngFor="let card of availableCards"
+         [class.selected]="isSelected(card)"
+         [class.disabled]="!isSelected(card) && isDeckFull"
+         (click)="(!isSelected(card) && isDeckFull) ? null : toggleSelection(card)">
+      
+      <div class="selection-overlay" *ngIf="isSelected(card)">
+        <span class="checkmark">✓</span>
+      </div>
+      
+      <app-pokemon-card [card]="card"></app-pokemon-card>
+    </div>
+  </div>
+</div>

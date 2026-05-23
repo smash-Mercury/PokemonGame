@@ -1,0 +1,29 @@
+<div class="settings-container">
+  <div class="comic-panel settings-card">
+    <div class="header">
+      <h2>Configuración</h2>
+      <p>Ajusta las preferencias de tu aventura</p>
+    </div>
+
+    <div class="settings-list">
+      <div class="setting-item">
+        <div class="setting-info">
+          <h3>Modo Oscuro</h3>
+          <p>Cambia la apariencia de la aplicación a tonos oscuros para jugar de noche.</p>
+        </div>
+        <div class="setting-action">
+          <label class="switch">
+            <input type="checkbox" 
+                   [checked]="themeService.isDarkMode()" 
+                   (change)="toggleTheme()">
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <a routerLink="/home" class="btn-primary" style="display: inline-block; text-align: center; text-decoration: none;">Volver al Inicio</a>
+    </div>
+  </div>
+</div>
