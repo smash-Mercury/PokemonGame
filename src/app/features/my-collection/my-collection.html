@@ -1,0 +1,26 @@
+<div class="my-collection-page">
+  <div class="top-bar">
+    <a routerLink="/home" class="btn-secondary">← Volver al Menú</a>
+  </div>
+  
+  <div class="header">
+    <h1 class="main-title">TU COLECCIÓN</h1>
+    <p class="subtitle-text">Cartas descubiertas listas para el duelo</p>
+  </div>
+
+  <!-- ESTADO 1: Cargando -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Buscando en la Pokédex...</p>
+  </div>
+
+  <!-- ESTADO 2: Cargado SIN cartas -->
+  <div *ngIf="!loading && cards.length === 0" class="empty-state">
+    <p>No tienes cartas en tu colección todavía.</p>
+  </div>
+
+  <!-- ESTADO 3: Cargado CON cartas -->
+  <div *ngIf="!loading && cards.length > 0" class="cards-grid">
+    <app-pokemon-card *ngFor="let card of cards" [card]="card"></app-pokemon-card>
+  </div>
+</div>

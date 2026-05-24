@@ -1,28 +1,21 @@
-<div class="collection-page">
-  <div class="top-bar" style="display: flex; justify-content: space-between; margin-bottom: 1rem; align-items: center; gap: 1rem;">
-    <a routerLink="/deck-builder" class="btn-primary" style="text-decoration: none; padding: 0.8rem 2rem;">⚔️ Armar Mazo</a>
-    <a routerLink="/arena" class="btn-primary" style="text-decoration: none; padding: 0.8rem 2rem; background: var(--accent-red); margin-right: auto; box-shadow: 4px 4px 0 var(--accent-yellow);">🔥 ¡ENTRAR A LA ARENA!</a>
-    <a routerLink="/settings" class="btn-secondary" style="width: auto; text-decoration: none;">⚙️ Ajustes</a>
-  </div>
+<div class="main-menu-page">
   
-  <div class="header">
-    <h1>Tu Colección</h1>
-    <p>Cartas descubiertas listas para el duelo</p>
+  <!-- TÍTULO PRINCIPAL (Estilo Persona 5) -->
+  <div class="title-container">
+    <h1 class="main-title">POKÉDUEL</h1>
+    <h2 class="sub-title">HOME</h2>
   </div>
 
-  <!-- ESTADO 1: Cargando -->
-  <div *ngIf="loading" class="loading-state">
-    <div class="spinner"></div>
-    <p>Buscando en la Pokédex y conectando con Supabase...</p>
+  <!-- MENÚ DE NAVEGACIÓN CENTRAL -->
+  <div class="menu-container">
+    <a routerLink="/deck-builder" class="menu-btn btn-cyan">ARMAR MAZO</a>
+    <a routerLink="/coleccion" class="menu-btn btn-magenta">COLECCIÓN</a>
+    <a routerLink="/arena" class="menu-btn btn-yellow">BATALLA PRUEBA</a>
+    <!-- Ruta PVP planeada para Etapa 6 -->
+    <a routerLink="/arena" class="menu-btn btn-green">BATALLA PVP</a>
   </div>
 
-  <!-- ESTADO 2: Cargado SIN cartas -->
-  <div *ngIf="!loading && cards.length === 0" class="empty-state">
-    <p>No tienes cartas en tu colección todavía.</p>
-  </div>
+  <!-- BOTÓN DE AJUSTES EN ESQUINA -->
+  <a routerLink="/settings" class="settings-btn">⚙️ AJUSTES</a>
 
-  <!-- ESTADO 3: Cargado CON cartas -->
-  <div *ngIf="!loading && cards.length > 0" class="cards-grid">
-    <app-pokemon-card *ngFor="let card of cards" [card]="card"></app-pokemon-card>
-  </div>
 </div>

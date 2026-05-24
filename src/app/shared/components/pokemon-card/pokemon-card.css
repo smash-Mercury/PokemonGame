@@ -16,15 +16,12 @@
   border-radius: 0px;
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
   transform-style: preserve-3d;
-  
-  /* Glassmorphism base */
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  /* Sin glassmorphism — fondo sólido */
 }
 
 /* Light mode card bg */
 body.light-mode .card-container {
-  background: rgba(255, 255, 255, 0.7);
+  background: #ffffff;
   box-shadow: 6px 6px 0px var(--border-color);
 }
 
@@ -32,9 +29,9 @@ body.light-mode .card-container:hover {
   box-shadow: 12px 12px 0px var(--border-color);
 }
 
-/* Dark mode card bg */
+/* Dark mode card bg — sólido */
 body.dark-mode .card-container {
-  background: rgba(15, 23, 42, 0.55);
+  background: #111827;
   box-shadow: 0 0 15px var(--type-color-oklch);
 }
 
@@ -150,12 +147,12 @@ body.dark-mode .pokemon-name {
 }
 
 body.light-mode .card-image-wrapper {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(241, 245, 249, 0.8));
+  background: #f1f5f9;
 }
 
 body.dark-mode .card-image-wrapper {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.9));
-  box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.1);
+  background: #0f172a;
+  box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.05);
 }
 
 .pokemon-img {
@@ -188,12 +185,12 @@ body.dark-mode .card-image-wrapper {
 }
 
 body.light-mode .stat-box {
-  background: rgba(241, 245, 249, 0.8);
+  background: #f1f5f9;
   box-shadow: 2px 2px 0 var(--border-color);
 }
 
 body.dark-mode .stat-box {
-  background: rgba(15, 23, 42, 0.5);
+  background: #1e293b;
   border-color: var(--type-color-oklch);
   box-shadow: 0 0 5px var(--type-color-oklch);
 }
@@ -227,12 +224,12 @@ body.dark-mode .stat-box {
 }
 
 body.light-mode .ability-box {
-  background: rgba(255, 255, 255, 0.85);
+  background: #ffffff;
   box-shadow: 2px 2px 0 var(--border-color);
 }
 
 body.dark-mode .ability-box {
-  background: rgba(30, 41, 59, 0.45);
+  background: #1e293b;
   border-color: var(--type-color-oklch);
   box-shadow: 0 0 5px var(--type-color-oklch);
 }

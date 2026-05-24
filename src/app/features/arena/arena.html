@@ -3,6 +3,18 @@
   <p>Generando Campo de Batalla...</p>
 </div>
 
+<!-- ERROR: Mazo no encontrado u otro error de inicialización -->
+<div *ngIf="!loading && loadError" class="loading-state">
+  <div class="error-icon">⚠️</div>
+  <h2 class="error-title">{{ loadError }}</h2>
+  <a routerLink="/deck-builder" class="btn-primary" style="text-decoration:none; margin-top:1rem;">
+    ⚔️ Armar Mazo
+  </a>
+  <a routerLink="/home" class="btn-secondary" style="text-decoration:none; margin-top:0.5rem;">
+    ← Volver al Menú
+  </a>
+</div>
+
 <div class="arena-container" *ngIf="!loading && state">
   
   <!-- ESTADO DE JUEGO TERMINADO -->
@@ -38,10 +50,19 @@
     <div class="phase-indicator">
       Fase: {{ getPhaseName(state.turnPhase) }} (Turno {{ state.turnNumber }})
     </div>
-    <div class="controls">
-      <button class="btn-primary action-btn" 
-              (click)="nextPhase()" 
-              [disabled]="state.currentTurn !== 'player1'">
+
+    <!-- Indicador de IA pensando -->
+    <div class="ai-thinking" *ngIf="isAiTurn">
+      <span class="thinking-dot"></span>
+      <span class="thinking-dot"></span>
+      <span class="thinking-dot"></span>
+      Rival pensando...
+    </div>
+
+    <div class="controls" *ngIf="!isAiTurn">
+      <button class="btn-primary action-btn"
+              (click)="nextPhase()"
+              [disabled]="state.isGameOver">
         Siguiente Fase ⏭️
       </button>
     </div>

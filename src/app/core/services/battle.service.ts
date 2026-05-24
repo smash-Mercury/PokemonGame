@@ -19,6 +19,11 @@ export class BattleService {
   private battleState = new BehaviorSubject<BattleState>(this.initialState);
   public state$: Observable<BattleState> = this.battleState.asObservable();
 
+  /** Acceso sincrónico al estado actual (para la IA) */
+  get currentState(): BattleState {
+    return this.battleState.value;
+  }
+
   // Matriz simplificada de efectividad (Atacante -> Defensor)
   // 1 = Normal, 2 = Súper Efectivo, 0.5 = Poco Efectivo
   private typeChart: Record<string, Record<string, number>> = {
@@ -109,20 +114,29 @@ export class BattleService {
     // Si no hay cartas para robar y la vanguardia está vacía, pierde.
   }
 
-  public executeAttack(attackerIndex: number, defenderIndex: number) {
+  public executeAttack(
+    attackerIndex: number,
+    defenderIndex: number,
+    attackingPlayer?: 'player1' | 'player2'
+  ) {
     const state = this.battleState.value;
     if (state.turnPhase !== 'BATTLE_PHASE') return;
 
-    const attacker = state[state.currentTurn].vanguard[attackerIndex];
-    const defenderPlayer = state.currentTurn === 'player1' ? 'player2' : 'player1';
+    const activePlayer = attackingPlayer ?? state.currentTurn;
+    const defenderPlayer = activePlayer === 'player1' ? 'player2' : 'player1';
+
+    const attacker = state[activePlayer].vanguard[attackerIndex];
     const defender = state[defenderPlayer].vanguard[defenderIndex];
 
     if (!attacker || !defender) return;
 
-    // Calcular Daño
-    const multiplier = this.getDamageMultiplier(attacker.types[0], defender.types[0]);
-    const damage = Math.floor(attacker.attack * multiplier);
-    
+    // Calcular Daño con tabla de efectividad
+    const multiplier = this.getDamageMultiplier(
+      attacker.types?.[0] ?? 'normal',
+      defender.types?.[0] ?? 'normal'
+    );
+    const damage = Math.max(1, Math.floor(attacker.attack * multiplier));
+
     defender.currentHp = Math.max(0, defender.currentHp - damage);
 
     if (defender.currentHp === 0) {
@@ -133,6 +147,25 @@ export class BattleService {
 
     this.checkWinCondition(state);
     this.battleState.next({ ...state });
+  }
+
+  /** Mueve cartas de la Retaguardia hacia huecos en la Vanguardia (usado por la IA) */
+  public fillVanguardFromRearguard(player: 'player1' | 'player2') {
+    const state = this.battleState.value;
+    const p = state[player];
+    let changed = false;
+
+    for (let vi = 0; vi < p.vanguard.length; vi++) {
+      if (p.vanguard[vi] !== null) continue;
+      // Buscar la primera carta disponible en Retaguardia
+      const riIdx = p.rearguard.findIndex(c => c !== null);
+      if (riIdx === -1) break;
+      p.vanguard[vi] = p.rearguard[riIdx];
+      p.rearguard[riIdx] = null;
+      changed = true;
+    }
+
+    if (changed) this.battleState.next({ ...state });
   }
 
   private getDamageMultiplier(atkType: string, defType: string): number {

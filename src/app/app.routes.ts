@@ -9,5 +9,7 @@ export const routes: Routes = [
   { path: 'settings', loadComponent: () => import('./features/settings/settings').then(m => m.Settings), canActivate: [authGuard] },
   { path: 'deck-builder', loadComponent: () => import('./features/deck-builder/deck-builder').then(m => m.DeckBuilder), canActivate: [authGuard] },
   { path: 'arena', loadComponent: () => import('./features/arena/arena').then(m => m.Arena), canActivate: [authGuard] },
+  { path: 'coleccion', loadComponent: () => import('./features/my-collection/my-collection').then(m => m.MyCollection), canActivate: [authGuard] },
+
   { path: '**', redirectTo: '/login' }
 ];

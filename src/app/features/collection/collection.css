@@ -1,56 +1,173 @@
-.collection-page {
-  padding: 2rem;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.header {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-
-.header h1 {
-  font-size: 3rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  transform: skew(-5deg);
-  color: var(--color-yellow);
-  text-shadow: 4px 4px 0 var(--border-color);
-  margin-bottom: 0.5rem;
-}
-
-.header p {
-  color: var(--text-main);
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-.cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 2rem;
-  justify-items: center;
-}
-
-.loading-state {
+.main-menu-page {
+  position: relative;
+  min-height: calc(100vh - 80px); /* Restando un poco por márgenes/nav si existieran */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 50vh;
-  color: var(--text-muted);
+  padding: 2rem;
+  overflow: hidden;
 }
 
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid rgba(255, 255, 255, 0.1);
-  border-left-color: var(--primary-color);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 1rem;
+/* ════════════════════════════════════
+   TÍTULO PRINCIPAL
+════════════════════════════════════ */
+.title-container {
+  text-align: center;
+  margin-bottom: 4rem;
+  transform: skewX(-10deg) rotate(-2deg);
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.main-title {
+  font-family: 'Black Han Sans', 'Outfit', sans-serif;
+  font-size: 5rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #fff;
+  background-color: var(--accent-red, #ff004d);
+  padding: 0.5rem 2rem;
+  border: 4px solid #000;
+  box-shadow: 8px 8px 0 #000;
+  margin: 0;
+  display: inline-block;
+  line-height: 1;
 }
+
+.sub-title {
+  font-family: 'Black Han Sans', 'Outfit', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: #000;
+  background-color: #ffe600;
+  padding: 0.2rem 1.5rem;
+  border: 4px solid #000;
+  display: inline-block;
+  margin-top: -10px; /* Solapa ligeramente con el título principal */
+  margin-left: 40px;
+  box-shadow: 6px 6px 0 #000;
+}
+
+/* ════════════════════════════════════
+   MENÚ DE NAVEGACIÓN
+════════════════════════════════════ */
+.menu-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 500px;
+  z-index: 10;
+}
+
+.menu-btn {
+  width: 100%;
+  text-align: center;
+  font-family: 'Black Han Sans', 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #000;
+  text-decoration: none;
+  padding: 1rem 2rem;
+  border: 4px solid #000;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 1);
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  position: relative;
+  /* Formas irregulares por defecto (serán sobreescritas por cada botón) */
+  transform: skewX(-5deg);
+}
+
+/* Hover Effect Crítico */
+.menu-btn:hover {
+  transform: skewX(-5deg) scale(1.08);
+  color: #fff;
+  text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; /* Borde negro al texto blanco */
+  box-shadow: 12px 12px 0 rgba(0, 0, 0, 1);
+  z-index: 20;
+}
+
+.menu-btn:active {
+  transform: skewX(-5deg) scale(0.98);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 1);
+}
+
+/* --- Colores y Formas Individuales (skew en lugar de clip-path) --- */
+
+.btn-cyan {
+  background-color: #00e5ff;
+  transform: skewX(-8deg);
+}
+.btn-cyan:hover {
+  background-color: #000;
+  color: #00e5ff;
+  border-color: #00e5ff;
+  box-shadow: 12px 12px 0 #00e5ff;
+  transform: skewX(-8deg) scale(1.06);
+}
+
+.btn-magenta {
+  background-color: #ff00ff;
+  transform: skewX(6deg);
+}
+.btn-magenta:hover {
+  background-color: #000;
+  color: #ff00ff;
+  border-color: #ff00ff;
+  box-shadow: -10px 10px 0 #ff00ff;
+  transform: skewX(6deg) scale(1.06);
+}
+
+.btn-yellow {
+  background-color: #ffe600;
+  transform: skewX(-10deg);
+}
+.btn-yellow:hover {
+  background-color: #000;
+  color: #ffe600;
+  border-color: #ffe600;
+  box-shadow: 12px 12px 0 #ffe600;
+  transform: skewX(-10deg) scale(1.06);
+}
+
+.btn-green {
+  background-color: #00ff7f;
+  transform: skewX(4deg);
+}
+.btn-green:hover {
+  background-color: #000;
+  color: #00ff7f;
+  border-color: #00ff7f;
+  box-shadow: 10px 10px 0 #00ff7f;
+  transform: skewX(4deg) scale(1.06);
+}
+
+
+/* ════════════════════════════════════
+   AJUSTES (Botón Esquina)
+════════════════════════════════════ */
+.settings-btn {
+  position: absolute;
+  bottom: 2rem;
+  right: 2rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #fff;
+  background-color: #111;
+  border: 3px solid #fff;
+  padding: 0.5rem 1.2rem;
+  text-decoration: none;
+  transform: skew(-10deg);
+  box-shadow: 4px 4px 0 #fff;
+  transition: all 0.2s;
+}
+
+.settings-btn:hover {
+  background-color: #fff;
+  color: #000;
+  box-shadow: 6px 6px 0 #000;
+  transform: skew(-10deg) translateY(-3px);
+}
+
