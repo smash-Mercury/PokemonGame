@@ -25,4 +25,6 @@ export interface BattleState {
   turnNumber: number;
   isGameOver: boolean;
   winner?: 'player1' | 'player2';
+  playerLp: number;  // Puntos de vida globales del jugador (inician en 4000)
+  rivalLp: number;   // Puntos de vida globales del rival  (inician en 4000)
 }

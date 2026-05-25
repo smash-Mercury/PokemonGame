@@ -50,37 +50,54 @@ export class AiService implements OnDestroy {
   // ─── Lógica central del turno de la IA ──────────────────────────────────────
 
   private async playAiTurn(state: BattleState) {
-    // ── DRAW PHASE: esperar 1s y pasar ──────────────────────────────────────
+    // ── DRAW PHASE ──────────────────────────────────────────────────────────
     await this.delay(1200);
     this.battleService.nextPhase(); // DRAW → MAIN
 
-    // ── MAIN PHASE: llenar huecos en Vanguardia desde Retaguardia ───────────
+    // ── MAIN PHASE: Invocación estratégica ───────────────────────────────────
     await this.delay(1000);
-    this.battleService.fillVanguardFromRearguard('player2');
+
+    const s = this.battleService.currentState;
+    const aiOnBoard = s.player2.vanguard.filter(c => c !== null).length
+                    + s.player2.rearguard.filter(c => c !== null).length;
+    const playerOnBoard = s.player1.vanguard.filter(c => c !== null).length
+                        + s.player1.rearguard.filter(c => c !== null).length;
+    const aiHasCards = s.player2.hand.length > 0;
+
+    // La IA invoca si: tiene cartas en mano Y (está en desventaja numérica O tiene pocas piezas)
+    if (aiHasCards && (aiOnBoard < playerOnBoard || aiOnBoard < 3)) {
+      this.battleService.placeHandCardsOnBoard('player2');
+    }
+
     this.battleService.nextPhase(); // MAIN → BATTLE
 
-    // ── BATTLE PHASE: atacar con cada carta de la Vanguardia ────────────────
+    // ── BATTLE PHASE: Atacar ─────────────────────────────────────────────────
     await this.delay(1200);
 
     const freshState = this.battleService.currentState;
-    const aiVanguard   = freshState.player2.vanguard;
-    const enemyVanguard = freshState.player1.vanguard;
+    const aiVanguard     = freshState.player2.vanguard;
+    const enemyVanguard  = freshState.player1.vanguard;
+    const enemyHasCards  = enemyVanguard.some(c => c !== null && c.isAlive);
 
     for (let attackerIdx = 0; attackerIdx < aiVanguard.length; attackerIdx++) {
       const attacker = aiVanguard[attackerIdx];
       if (!attacker || !attacker.isAlive) continue;
 
-      // Elegir el mejor objetivo: primero Súper Efectivo, si no, menor HP
-      const defenderIdx = this.chooseBestTarget(attacker, enemyVanguard);
-      if (defenderIdx === -1) continue;
+      if (!enemyHasCards) {
+        // Ataque directo a los LP del jugador
+        this.battleService.executeAttack(attackerIdx, 'direct', 'player2');
+      } else {
+        const defenderIdx = this.chooseBestTarget(attacker, enemyVanguard);
+        if (defenderIdx === -1) continue;
+        this.battleService.executeAttack(attackerIdx, defenderIdx, 'player2');
+      }
 
-      this.battleService.executeAttack(attackerIdx, defenderIdx, 'player2');
-      await this.delay(800); // Pausa entre cada ataque para que sea legible
+      await this.delay(700);
     }
 
-    // ── END PHASE: terminar turno ────────────────────────────────────────────
+    // ── END PHASE ────────────────────────────────────────────────────────────
     await this.delay(800);
-    this.battleService.nextPhase(); // BATTLE → END → turno de Player1
+    this.battleService.nextPhase();
   }
 
   // ─── Decisión de objetivo ────────────────────────────────────────────────────

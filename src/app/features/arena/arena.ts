@@ -7,6 +7,7 @@ import { SupabaseService } from '../../core/services/supabase';
 import { BattleState, BattleCard, TurnPhase } from '../../shared/models/battle.model';
 import { PokemonCard } from '../../shared/components/pokemon-card/pokemon-card';
 import { PokeapiService } from '../../core/services/pokeapi';
+import { GameCard } from '../../shared/models/game-card.model';
 
 @Component({
   selector: 'app-arena',
@@ -23,17 +24,42 @@ export class Arena implements OnInit, OnDestroy {
   private router     = inject(Router);
   private cdr        = inject(ChangeDetectorRef);
 
+  // ── Estado de carga ─────────────────────────────────────────────────────────
   public state!: BattleState;
   public loading = true;
   public loadError: string | null = null;
+
+  // ── Estado de la Mano del jugador ────────────────────────────────────────────
+  public playerHand: GameCard[] = [];
+  public selectedHandIndex: number | null = null;
+
+  // ── Estado del sorteo ────────────────────────────────────────────────────────
+  public showCoinFlip = false;
+  public coinFlipping = false;
+  public coinResult: 'player' | 'ai' | null = null;
+  public coinResultText = '';
+
+  // ── Estado de ataque ─────────────────────────────────────────────────────────
   public selectedAttackerIndex: number | null = null;
 
-  // IDs del pool de la IA (Gen 1, diferente al del jugador)
-  private aiPoolIds = [150, 143, 133, 39, 65, 94, 6, 9, 3, 131, 59, 149];
+  // ── Animación de invocación ──────────────────────────────────────────────────
+  public summoningCardIndex: number | null = null; // índice en la mano que está volando
+  public animatingSlot: { row: 'vanguard' | 'rearguard', index: number } | null = null;
+
+  // IDs del pool de la IA (Gen 1 y 2, 15 opciones)
+  private aiPoolIds = [150, 143, 133, 39, 65, 94, 6, 9, 3, 131, 59, 149, 248, 130, 197];
+
+  // ── Getters ──────────────────────────────────────────────────────────────────
 
   get isAiTurn(): boolean {
     return this.state?.currentTurn === 'player2' && !this.state?.isGameOver;
   }
+
+  get isMainPhase(): boolean {
+    return this.state?.turnPhase === 'MAIN_PHASE' && !this.isAiTurn;
+  }
+
+  // ── Ciclo de vida ────────────────────────────────────────────────────────────
 
   async ngOnInit() {
     console.log('1. Entrando a Batalla...');
@@ -46,7 +72,6 @@ export class Arena implements OnInit, OnDestroy {
     });
 
     try {
-      // ── PASO 2: Obtener sesión ────────────────────────────────────────────
       console.log('2. Obteniendo sesión del jugador...');
       const { data: { session } } = await this.supabase.client.auth.getSession();
       if (!session) {
@@ -54,7 +79,6 @@ export class Arena implements OnInit, OnDestroy {
         return;
       }
 
-      // ── PASO 3: Leer mazo guardado desde Supabase ─────────────────────────
       console.log('3. Obteniendo mazo del jugador desde Supabase...');
       const { data: mazoData, error: mazoError } = await this.supabase.client
         .from('mazos_guardados')
@@ -76,13 +100,13 @@ export class Arena implements OnInit, OnDestroy {
       }
       console.log(`3. Mazo cargado: ${savedIds.length} cartas.`);
 
-      // ── PASO 4: Fetch de cartas desde PokeAPI ─────────────────────────────
+      // ── PASO 4: Fetch de las 15 cartas desde PokeAPI ──────────────────────
       console.log('4. Obteniendo cartas desde PokeAPI...');
 
-      // Solo usar los primeros 5 IDs del mazo guardado para la batalla
-      const playerIds = savedIds.slice(0, 5);
-      // Seleccionar 5 IDs aleatorios distintos del pool de la IA
-      const aiIds = this.pickRandom(this.aiPoolIds, 5);
+      // Usar todas las cartas del mazo (hasta 15)
+      const playerIds = savedIds.slice(0, 15);
+      // IA: 15 cartas aleatorias del pool
+      const aiIds = this.pickRandom(this.aiPoolIds, 15);
 
       const [playerDeck, enemyDeck] = await Promise.all([
         Promise.all(playerIds.map((id: number) => this.pokeapi.getPokemonCard(id))),
@@ -93,13 +117,18 @@ export class Arena implements OnInit, OnDestroy {
       this.battleService.startGame(playerDeck, enemyDeck);
       console.log('5. ¡Partida iniciada!');
 
+      // Repartir mano inicial: 5 cartas al jugador (quedan 10 en mazo)
+      this.drawInitialHand(5);
+      console.log(`5b. Mano repartida: ${this.playerHand.length} cartas. Mazo restante: ${this.battleService.currentState.player1.deck.length}.`);
+
+      // Mostrar modal de sorteo
+      this.showCoinFlip = true;
+
     } catch (e: any) {
       console.error('Error crítico durante la inicialización de la Arena:', e);
       this.loadError = 'Ocurrió un error inesperado. Intenta de nuevo.';
     } finally {
       this.loading = false;
-      // Activar la IA siempre al final, independientemente del resultado
-      this.aiService.startListening();
       this.cdr.detectChanges();
       console.log('6. Carga finalizada. loading = false.');
     }
@@ -109,19 +138,113 @@ export class Arena implements OnInit, OnDestroy {
     this.aiService.stopListening();
   }
 
-  // ─── Controles del Jugador ────────────────────────────────────────────────────
+  // ── Sorteo de turno ──────────────────────────────────────────────────────────
+
+  startCoinFlip() {
+    this.coinFlipping = true;
+    this.coinResult = null;
+
+    // Animación de moneda (2.5 segundos)
+    setTimeout(() => {
+      const playerGoesFirst = Math.random() < 0.5;
+      this.coinResult = playerGoesFirst ? 'player' : 'ai';
+      this.coinResultText = playerGoesFirst ? '¡TÚ EMPIEZAS!' : 'RIVAL EMPIEZA';
+      this.coinFlipping = false;
+      this.cdr.detectChanges();
+
+      // Cerrar modal 2 segundos después de mostrar el resultado
+      setTimeout(() => {
+        this.showCoinFlip = false;
+        // Si la IA empieza, override el estado
+        if (!playerGoesFirst) {
+          this.battleService.setFirstTurn('player2');
+        }
+        // Activar la IA
+        this.aiService.startListening();
+        this.cdr.detectChanges();
+      }, 2000);
+    }, 2500);
+  }
+
+  // ── Mano del jugador ─────────────────────────────────────────────────────────
+
+  /** Roba `n` cartas del mazo del player1 a la mano del jugador local */
+  drawInitialHand(n: number) {
+    const state = this.battleService.currentState;
+    const deck = state.player1.deck;
+    const drawn = deck.splice(0, n);
+    this.playerHand = drawn;
+    // Actualizar estado
+    this.battleService.updateDeck('player1', deck);
+    this.cdr.detectChanges();
+  }
+
+  /** Robar una carta en la Fase de Robo */
+  drawOneCard() {
+    if (this.isAiTurn) return;
+    const state = this.battleService.currentState;
+    const deck = state.player1.deck;
+    if (deck.length === 0) return;
+    const [drawn] = deck.splice(0, 1);
+    this.playerHand = [...this.playerHand, drawn];
+    this.battleService.updateDeck('player1', deck);
+    this.cdr.detectChanges();
+  }
+
+  /** Seleccionar una carta de la mano */
+  selectHandCard(index: number) {
+    if (!this.isMainPhase) return;
+    this.selectedHandIndex = this.selectedHandIndex === index ? null : index;
+  }
+
+  /** Invocar carta de la mano al tablero */
+  summonCard(row: 'vanguard' | 'rearguard', slotIndex: number) {
+    if (this.selectedHandIndex === null) return;
+    if (!this.isMainPhase) return;
+
+    const state = this.battleService.currentState;
+    // Verificar que el slot esté vacío
+    if (state.player1[row][slotIndex] !== null) return;
+
+    const card = this.playerHand[this.selectedHandIndex];
+
+    // Animación: marcar la carta volando
+    this.summoningCardIndex = this.selectedHandIndex;
+    this.animatingSlot = { row, index: slotIndex };
+
+    setTimeout(() => {
+      // Quitar de la mano
+      this.playerHand = this.playerHand.filter((_, i) => i !== this.selectedHandIndex);
+      // Colocar en el tablero vía BattleService
+      this.battleService.placeCardOnBoard('player1', row, slotIndex, card);
+      this.selectedHandIndex = null;
+      this.summoningCardIndex = null;
+      this.animatingSlot = null;
+      this.cdr.detectChanges();
+    }, 400);
+  }
+
+  // ── Controles de Fase ────────────────────────────────────────────────────────
 
   nextPhase() {
-    if (this.isAiTurn) return; // Bloquear si es turno de la IA
+    if (this.isAiTurn) return;
+    // En fase de robo, robar automáticamente una carta
+    if (this.state.turnPhase === 'DRAW_PHASE') {
+      this.drawOneCard();
+    }
     this.selectedAttackerIndex = null;
+    this.selectedHandIndex = null;
     this.battleService.nextPhase();
   }
+
+  // ── Combate ──────────────────────────────────────────────────────────────────
 
   selectAttacker(index: number, card: BattleCard | null) {
     if (this.isAiTurn) return;
     if (this.state.turnPhase !== 'BATTLE_PHASE') return;
     if (!card || !card.isAlive) return;
-    this.selectedAttackerIndex = index;
+    this.selectedHandIndex = null; // Cancelar selección de mano
+    this.selectedAttackerIndex = this.selectedAttackerIndex === index ? null : index;
   }
 
   selectDefender(index: number, card: BattleCard | null) {
@@ -134,7 +257,7 @@ export class Arena implements OnInit, OnDestroy {
     this.selectedAttackerIndex = null;
   }
 
-  // ─── Utilidades de UI ─────────────────────────────────────────────────────────
+  // ── Utilidades de UI ─────────────────────────────────────────────────────────
 
   getPhaseName(phase: TurnPhase): string {
     const names: Record<TurnPhase, string> = {
@@ -146,20 +269,61 @@ export class Arena implements OnInit, OnDestroy {
     return names[phase] ?? phase;
   }
 
+  /** ¿El rival tiene cartas vivas en su vanguardia? */
+  hasEnemyDefenders(): boolean {
+    return this.state?.player2?.vanguard?.some(c => c !== null && c.isAlive) ?? false;
+  }
+
+  /** El jugador ataca directamente a los LP del rival */
+  directAttack() {
+    if (this.isAiTurn) return;
+    if (this.state.turnPhase !== 'BATTLE_PHASE') return;
+    if (this.selectedAttackerIndex === null) return;
+    if (this.hasEnemyDefenders()) return; // Solo si no hay bloqueadores
+
+    this.battleService.executeAttack(this.selectedAttackerIndex, 'direct', 'player1');
+    this.selectedAttackerIndex = null;
+  }
+
+  /** Estilo de abanico para la mano */
+  getHandCardStyle(index: number, total: number) {
+    if (total <= 1) return {};
+    
+    const maxAngle = 20; // Rotación máxima en los extremos
+    const yOffset = 15; // Desplazamiento Y para simular arco
+    
+    // Rango de -1 a 1 donde 0 es el centro
+    const normalizedIndex = (index / (total - 1)) * 2 - 1;
+    
+    const angle = normalizedIndex * maxAngle;
+    // Parábola para el desplazamiento Y (más bajo en los extremos, más alto en el centro)
+    const translateY = Math.abs(normalizedIndex) * yOffset;
+    
+    return {
+      'transform': `rotate(${angle}deg) translateY(${translateY}px) scale(0.38)`,
+      'z-index': index
+    };
+  }
+
   getHpPercentage(card: BattleCard): number {
     return Math.max(0, (card.currentHp / card.hp) * 100);
   }
 
   getHpColor(percentage: number): string {
-    if (percentage > 50) return '#00ff00';
-    if (percentage > 20) return '#ffe600';
-    return '#ff004d';
+    if (percentage >= 75) return '#00ff00';
+    if (percentage >= 40) return '#ffff00';
+    return '#ff0000';
   }
 
-  /** Selecciona n elementos al azar de un array */
+  /** ¿El slot vacío es un objetivo válido para invocar? */
+  isValidSummonTarget(row: 'vanguard' | 'rearguard', index: number): boolean {
+    if (this.selectedHandIndex === null) return false;
+    if (!this.isMainPhase) return false;
+    return this.state?.player1[row][index] === null;
+  }
+
   private pickRandom<T>(arr: T[], n: number): T[] {
     const shuffled = [...arr].sort(() => Math.random() - 0.5);
     return shuffled.slice(0, n);
   }
 }
-
