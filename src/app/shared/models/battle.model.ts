@@ -5,6 +5,7 @@ export type TurnPhase = 'DRAW_PHASE' | 'MAIN_PHASE' | 'BATTLE_PHASE' | 'END_PHAS
 export interface BattleCard extends GameCard {
   currentHp: number;
   isAlive: boolean;
+  battlePosition: 'ataque' | 'defensa';
 }
 
 export interface PlayerState {

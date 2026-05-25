@@ -55,6 +55,30 @@ export class PokemonCard {
     return oklchColors[type.toLowerCase()] || 'oklch(0.7 0.15 150)';
   }
 
+  getPastelBgColor(type: string): string {
+    const pastelColors: Record<string, string> = {
+      fire: '#ffcccc',
+      water: '#cce5ff',
+      grass: '#d4edda',
+      electric: '#fff3cd',
+      psychic: '#e8daef',
+      poison: '#e2d5ec',
+      ghost: '#dcd0e6',
+      normal: '#f5f5f5',
+      flying: '#e6f2ff',
+      bug: '#eaf4d3',
+      ground: '#fdf1d6',
+      rock: '#ebe7d9',
+      fighting: '#f8d7da',
+      ice: '#e0f7fa',
+      dragon: '#dadaff',
+      dark: '#d6d6d6',
+      steel: '#e2e8f0',
+      fairy: '#fce4ec'
+    };
+    return pastelColors[type.toLowerCase()] || '#f5f5f5';
+  }
+
   getFlavorText(): string {
     const typesStr = this.card.types.map(t => t.toUpperCase()).join(' / ');
     return `Un Pokémon de tipo ${typesStr} muy hábil y respetado en el campo de batalla.`;

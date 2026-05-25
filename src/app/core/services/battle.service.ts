@@ -84,11 +84,12 @@ export class BattleService {
     // Resultado: mano.length = 5, deck.length = 10, tablero vacío
   }
 
-  private toBattleCard(card: GameCard): BattleCard {
+  private toBattleCard(card: GameCard, position: 'ataque' | 'defensa' = 'ataque'): BattleCard {
     return {
       ...card,
       currentHp: card.hp,
-      isAlive: true
+      isAlive: true,
+      battlePosition: position
     };
   }
 
@@ -159,14 +160,38 @@ export class BattleService {
       attacker.types?.[0] ?? 'normal',
       defender.types?.[0] ?? 'normal'
     );
-    const damage = Math.max(1, Math.floor(attacker.attack * multiplier));
+    const finalAtk = Math.max(1, Math.floor(attacker.attack * multiplier));
 
-    defender.currentHp = Math.max(0, defender.currentHp - damage);
-
-    if (defender.currentHp === 0) {
-      defender.isAlive = false;
-      state[defenderPlayer].vanguard[defenderIndex as number] = null;
-      state[defenderPlayer].graveyard.push(defender);
+    if (defender.battlePosition === 'defensa') {
+      const finalDef = Math.floor(defender.defense * multiplier);
+      if (finalAtk > finalDef) {
+        // Daño Perforante
+        defender.isAlive = false;
+        state[defenderPlayer].vanguard[defenderIndex as number] = null;
+        state[defenderPlayer].graveyard.push(defender);
+        const overflowDamage = finalAtk - finalDef;
+        if (defenderPlayer === 'player2') {
+          state.rivalLp = Math.max(0, state.rivalLp - overflowDamage);
+        } else {
+          state.playerLp = Math.max(0, state.playerLp - overflowDamage);
+        }
+      } else {
+        // ATK <= DEF: No pasa nada, 0 daño
+      }
+    } else {
+      // Posición de Ataque (comportamiento por defecto)
+      defender.currentHp = Math.max(0, defender.currentHp - finalAtk);
+      if (defender.currentHp === 0) {
+        defender.isAlive = false;
+        state[defenderPlayer].vanguard[defenderIndex as number] = null;
+        state[defenderPlayer].graveyard.push(defender);
+        // Exceso de daño a LP si se desea (según regla original, el ataque sobrante a HP se aplica a LP)
+        const overflow = finalAtk - defender.hp; // asumimos hp base
+        if (overflow > 0) {
+           if (defenderPlayer === 'player2') state.rivalLp = Math.max(0, state.rivalLp - overflow);
+           else state.playerLp = Math.max(0, state.playerLp - overflow);
+        }
+      }
     }
 
     this.checkWinCondition(state);
@@ -263,12 +288,13 @@ export class BattleService {
     player: 'player1' | 'player2',
     row: 'vanguard' | 'rearguard',
     slotIndex: number,
-    card: GameCard
+    card: GameCard,
+    position: 'ataque' | 'defensa' = 'ataque'
   ) {
     const state = this.battleState.value;
     if (state[player][row][slotIndex] !== null) return;
-    const battleCard = { ...card, currentHp: card.hp, isAlive: true };
-    state[player][row][slotIndex] = battleCard as BattleCard;
+    const battleCard = this.toBattleCard(card, position);
+    state[player][row][slotIndex] = battleCard;
     this.battleState.next({ ...state });
   }
 }

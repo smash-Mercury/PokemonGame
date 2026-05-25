@@ -56,6 +56,19 @@
     </div>
   </div>
 
+  <!-- ── MODAL DE POSICIÓN DE INVOCACIÓN ───────────────────────────── -->
+  <div class="position-modal-overlay" *ngIf="pendingSummon">
+    <div class="position-modal">
+      <h2>POSICIÓN DE BATALLA</h2>
+      <p>Elige en qué posición colocarás a {{ pendingSummon.card.name }}:</p>
+      <div class="position-btn-group">
+        <button class="btn-primary btn-ataque" (click)="confirmSummon('ataque')">⚔️ ATAQUE</button>
+        <button class="btn-secondary btn-defensa" (click)="confirmSummon('defensa')">🛡️ DEFENSA</button>
+      </div>
+      <button class="btn-cancel" (click)="cancelSummon()">Cancelar</button>
+    </div>
+  </div>
+
   <!-- ══════════════════════════════════════════════════════
        MITAD DEL RIVAL (Arriba)
   ══════════════════════════════════════════════════════════ -->
@@ -233,7 +246,7 @@
 
   <!-- ── PLANTILLA REUTILIZABLE ────────────────────────────────────── -->
   <ng-template #cardTemplate let-card="card" let-player="player" let-row="row" let-idx="idx">
-    <div class="card-wrapper" *ngIf="card">
+    <div class="card-wrapper" *ngIf="card" [class.carta-defensa]="card.battlePosition === 'defensa'">
       <div class="hp-number" [style.color]="getHpColor(getHpPercentage(card))">
         {{ card.currentHp }}
       </div>

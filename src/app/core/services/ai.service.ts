@@ -66,7 +66,41 @@ export class AiService implements OnDestroy {
 
     // La IA invoca si: tiene cartas en mano Y (está en desventaja numérica O tiene pocas piezas)
     if (aiHasCards && (aiOnBoard < playerOnBoard || aiOnBoard < 3)) {
-      this.battleService.placeHandCardsOnBoard('player2');
+      // Invocación inteligente de todas las cartas posibles de la mano
+      const handCards = [...s.player2.hand];
+      s.player2.hand = []; // vaciamos mano, las colocaremos
+      
+      for (const card of handCards) {
+        // Determinar posición
+        let position: 'ataque' | 'defensa' = 'ataque';
+        if (card.defense > card.attack || s.rivalLp < 1000) {
+          position = 'defensa';
+        }
+
+        // Buscar espacio vacío (Vanguardia primero, luego Retaguardia)
+        let placed = false;
+        for (let i = 0; i < s.player2.vanguard.length; i++) {
+          if (s.player2.vanguard[i] === null) {
+            this.battleService.placeCardOnBoard('player2', 'vanguard', i, card, position);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          for (let i = 0; i < s.player2.rearguard.length; i++) {
+            if (s.player2.rearguard[i] === null) {
+              this.battleService.placeCardOnBoard('player2', 'rearguard', i, card, position);
+              placed = true;
+              break;
+            }
+          }
+        }
+        
+        // Si no pudo colocarla (tablero lleno), devolver a la mano
+        if (!placed) {
+          s.player2.hand.push(card);
+        }
+      }
     }
 
     this.battleService.nextPhase(); // MAIN → BATTLE

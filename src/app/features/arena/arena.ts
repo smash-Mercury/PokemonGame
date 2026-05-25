@@ -42,9 +42,10 @@ export class Arena implements OnInit, OnDestroy {
   // ── Estado de ataque ─────────────────────────────────────────────────────────
   public selectedAttackerIndex: number | null = null;
 
-  // ── Animación de invocación ──────────────────────────────────────────────────
+  // ── Animación e Invocación ───────────────────────────────────────────────────
   public summoningCardIndex: number | null = null; // índice en la mano que está volando
   public animatingSlot: { row: 'vanguard' | 'rearguard', index: number } | null = null;
+  public pendingSummon: { row: 'vanguard' | 'rearguard', index: number, card: GameCard } | null = null;
 
   // IDs del pool de la IA (Gen 1 y 2, 15 opciones)
   private aiPoolIds = [150, 143, 133, 39, 65, 94, 6, 9, 3, 131, 59, 149, 248, 130, 197];
@@ -208,15 +209,30 @@ export class Arena implements OnInit, OnDestroy {
 
     const card = this.playerHand[this.selectedHandIndex];
 
+    // En lugar de colocarla inmediatamente, abrimos el menú de posición
+    this.pendingSummon = { row, index: slotIndex, card };
+  }
+
+  cancelSummon() {
+    this.pendingSummon = null;
+    this.selectedHandIndex = null;
+  }
+
+  confirmSummon(position: 'ataque' | 'defensa') {
+    if (!this.pendingSummon || this.selectedHandIndex === null) return;
+
+    const { row, index, card } = this.pendingSummon;
+    
     // Animación: marcar la carta volando
     this.summoningCardIndex = this.selectedHandIndex;
-    this.animatingSlot = { row, index: slotIndex };
+    this.animatingSlot = { row, index };
+    this.pendingSummon = null; // Cerramos modal
 
     setTimeout(() => {
       // Quitar de la mano
       this.playerHand = this.playerHand.filter((_, i) => i !== this.selectedHandIndex);
       // Colocar en el tablero vía BattleService
-      this.battleService.placeCardOnBoard('player1', row, slotIndex, card);
+      this.battleService.placeCardOnBoard('player1', row, index, card, position);
       this.selectedHandIndex = null;
       this.summoningCardIndex = null;
       this.animatingSlot = null;
