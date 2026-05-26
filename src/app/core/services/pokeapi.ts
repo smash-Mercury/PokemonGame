@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { LocalDbService } from './local-db';
 import { GameCard } from '../../shared/models/game-card.model';
+import { MOCK_MAGIC_TRAP_CARDS } from '../../shared/data/mock-cards.data';
 
 @Injectable({
   providedIn: 'root'
@@ -16,6 +17,11 @@ export class PokeapiService {
     await this.localDb.initDb();
     
     if (typeof idOrName === 'number') {
+      if (idOrName >= 1000) {
+        const mockCard = MOCK_MAGIC_TRAP_CARDS.find(c => c.id === idOrName);
+        if (mockCard) return mockCard;
+      }
+      
       if (idOrName < 1 || idOrName > 251) {
         throw new Error('Solo se permiten Pokémon de la Generación 1 y 2 (IDs 1-251).');
       }

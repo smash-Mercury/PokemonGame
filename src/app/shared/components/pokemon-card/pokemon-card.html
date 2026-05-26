@@ -10,7 +10,13 @@
        [style.background]="'radial-gradient(circle at ' + glareX + '% ' + glareY + '%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 60%)'">
   </div>
 
-  <div class="card-inner">
+  <!-- Vista boca abajo (Reverso) -->
+  <div class="card-inner boca-abajo" *ngIf="isBocaAbajo">
+    <div class="pokeball-pattern"></div>
+  </div>
+
+  <!-- Vista Normal (Frente) -->
+  <div class="card-inner" *ngIf="!isBocaAbajo">
     <!-- Cabecera (Top Bar) -->
     <div class="card-header">
       <div class="header-left">
@@ -18,9 +24,9 @@
         <span class="rarity-badge">{{ card.rarity }}</span>
       </div>
       <div class="header-right">
-        <span class="hp-badge">{{ card.hp }}<span class="hp-label">HP</span></span>
+        <span class="hp-badge" *ngIf="!card.tipoCarta || card.tipoCarta === 'pokemon'">{{ card.hp }}<span class="hp-label">HP</span></span>
         <span class="type-icon-badge" [style.background-color]="getTypeColor(card.types[0])">
-          {{ card.types[0] }}
+          {{ card.tipoCarta === 'ayuda' ? 'MAGIA' : card.tipoCarta === 'trampa' ? 'TRAMPA' : card.types[0] | uppercase }}
         </span>
       </div>
     </div>
@@ -30,8 +36,8 @@
       <img [src]="card.image" [alt]="card.name" class="pokemon-img">
     </div>
     
-    <!-- Barra de Estadísticas (Stats) -->
-    <div class="stats-grid">
+    <!-- Barra de Estadísticas (Stats) para Pokémon -->
+    <div class="stats-grid" *ngIf="!card.tipoCarta || card.tipoCarta === 'pokemon'">
       <div class="stat-box">
         <span class="stat-icon">⚔️</span>
         <span class="stat-label">ATK</span>
@@ -44,8 +50,14 @@
       </div>
     </div>
   
-    <!-- Habilidad Especial -->
-    <div class="ability-box">
+    <!-- Efecto para Magias/Trampas -->
+    <div class="ability-box" *ngIf="card.tipoCarta === 'ayuda' || card.tipoCarta === 'trampa'">
+      <span class="ability-title">Efecto</span>
+      <p class="ability-name">{{ card.efectoTexto || 'Sin efecto especificado.' }}</p>
+    </div>
+
+    <!-- Habilidad Especial para Pokémon -->
+    <div class="ability-box" *ngIf="!card.tipoCarta || card.tipoCarta === 'pokemon'">
       <span class="ability-title">Habilidad Especial</span>
       <p class="ability-name">{{ card.specialAbility | titlecase }}</p>
     </div>

@@ -17,8 +17,14 @@ export class MyCollection implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
   cards: GameCard[] = [];
+  activeTab: 'todos' | 'pokemon' | 'ayuda' | 'trampa' = 'todos';
   loading = true;
   isMounted = false;
+
+  get filteredCards(): GameCard[] {
+    if (this.activeTab === 'todos') return this.cards;
+    return this.cards.filter(c => (c.tipoCarta || 'pokemon') === this.activeTab);
+  }
 
   ngOnInit() {
     this.isMounted = true;
@@ -35,6 +41,11 @@ export class MyCollection implements OnInit, OnDestroy {
     try {
       // Cargamos los primeros 30 Pokémon para no saturar la API
       for (let i = 1; i <= 30; i++) {
+        const card = await this.pokeapi.getPokemonCard(i);
+        loadedCards.push(card);
+      }
+      // Cargamos cartas de Ayuda y Trampa
+      for (let i = 1001; i <= 1008; i++) {
         const card = await this.pokeapi.getPokemonCard(i);
         loadedCards.push(card);
       }

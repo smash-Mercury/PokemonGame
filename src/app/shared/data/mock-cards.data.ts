@@ -1,0 +1,127 @@
+import { GameCard } from '../models/game-card.model';
+
+export const MOCK_MAGIC_TRAP_CARDS: GameCard[] = [
+  // ── CARTAS DE AYUDA (MAGIAS) ──
+  {
+    id: 1001,
+    name: 'Poción Máxima',
+    image: 'images/pocion-maxima.png',
+    types: ['normal'],
+    hp: 0,
+    attack: 0,
+    defense: 0,
+    specialAbility: 'Curación',
+    rarity: 'Poco Común',
+    isUnlocked: true,
+    tipoCarta: 'ayuda',
+    efectoId: 'pocion_maxima',
+    efectoTexto: 'Restaura +1000 Puntos de Vida (LP) al instante.'
+  },
+  {
+    id: 1002,
+    name: 'Ataque X',
+    image: 'images/ataque-x.png',
+    types: ['normal'],
+    hp: 0,
+    attack: 0,
+    defense: 0,
+    specialAbility: 'Buff Ofensivo',
+    rarity: 'Común',
+    isUnlocked: true,
+    tipoCarta: 'ayuda',
+    efectoId: 'ataque_x',
+    efectoTexto: 'Aumenta temporalmente el ATK de uno de tus Pokémon en +300 hasta el fin del turno.'
+  },
+  {
+    id: 1003,
+    name: 'Investigación de Oak',
+    image: 'images/investigacion-oak.png',
+    types: ['normal'],
+    hp: 0,
+    attack: 0,
+    defense: 0,
+    specialAbility: 'Robo de Cartas',
+    rarity: 'Rara',
+    isUnlocked: true,
+    tipoCarta: 'ayuda',
+    efectoId: 'investigacion_oak',
+    efectoTexto: 'Roba 2 cartas adicionales de tu mazo a tu mano.'
+  },
+  {
+    id: 1004,
+    name: 'Cuerda Huida',
+    image: 'images/cuerda-huida.png',
+    types: ['normal'],
+    hp: 0,
+    attack: 0,
+    defense: 0,
+    specialAbility: 'Control',
+    rarity: 'Poco Común',
+    isUnlocked: true,
+    tipoCarta: 'ayuda',
+    efectoId: 'cuerda_huida',
+    efectoTexto: 'Selecciona un Pokémon del rival y fuérzalo a regresar a la mano de su dueño.'
+  },
+
+  // ── CARTAS TRAMPA ──
+  {
+    id: 1005,
+    name: 'Paralizador',
+    image: 'images/paralizador.png',
+    types: ['electric'],
+    hp: 0,
+    attack: 0,
+    defense: 0,
+    specialAbility: 'Interrupción',
+    rarity: 'Poco Común',
+    isUnlocked: true,
+    tipoCarta: 'trampa',
+    efectoId: 'paralizador',
+    efectoTexto: 'Actívala cuando un Pokémon rival declare un ataque. Interrumpe el ataque, negando todo daño.'
+  },
+  {
+    id: 1006,
+    name: 'Manto Espejo',
+    image: 'images/manto-espejo.png',
+    types: ['psychic'],
+    hp: 0,
+    attack: 0,
+    defense: 0,
+    specialAbility: 'Reflejo',
+    rarity: 'Legendaria',
+    isUnlocked: true,
+    tipoCarta: 'trampa',
+    efectoId: 'manto_espejo',
+    efectoTexto: 'Si fueras a recibir daño directo a tus LP, redúcelo a 0 y refleja exactamente esa misma cantidad al rival.'
+  },
+  {
+    id: 1007,
+    name: 'Baya Aranja Sorpresa',
+    image: 'images/baya-aranja.png',
+    types: ['grass'],
+    hp: 0,
+    attack: 0,
+    defense: 0,
+    specialAbility: 'Supervivencia',
+    rarity: 'Común',
+    isUnlocked: true,
+    tipoCarta: 'trampa',
+    efectoId: 'baya_aranja',
+    efectoTexto: 'Actívala en el cálculo de daño. Si tu Pokémon fuera a ser destruido, sobrevive con un mínimo de HP.'
+  },
+  {
+    id: 1008,
+    name: 'Agujero Trampa',
+    image: 'images/agujero-trampa.png',
+    types: ['ground'],
+    hp: 0,
+    attack: 0,
+    defense: 0,
+    specialAbility: 'Destrucción',
+    rarity: 'Rara',
+    isUnlocked: true,
+    tipoCarta: 'trampa',
+    efectoId: 'agujero_trampa',
+    efectoTexto: 'Cuando el rival invoque un Pokémon con más de 500 ATK, destrúyelo instantáneamente.'
+  }
+];

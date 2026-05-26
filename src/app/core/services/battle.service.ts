@@ -92,7 +92,9 @@ export class BattleService {
       battlePosition: position,
       hasAttacked: false,
       turnSummoned: this.battleState.value.turnNumber,
-      hasChangedPosition: false
+      hasChangedPosition: false,
+      baseAttack: card.attack || 0,
+      temporaryAttackBuff: 0
     };
   }
 
@@ -116,6 +118,9 @@ export class BattleService {
           if (c) {
             c.hasAttacked = false;
             c.hasChangedPosition = false;
+            // Reset de buffs temporales (su ataque vuelve al base)
+            c.attack = c.baseAttack;
+            c.temporaryAttackBuff = 0;
           }
         });
       };
@@ -139,6 +144,74 @@ export class BattleService {
     // Si no hay cartas para robar y la vanguardia está vacía, pierde.
   }
 
+  // ── GESTOR DE TRAMPAS ────────────────────────────────────────────────────────
+  /** Evalúa si hay trampas que cumplan la condición y las activa. Retorna true si el evento debe interrumpirse. */
+  private checkTraps(player: 'player1' | 'player2', triggerEvent: string, payload: any): boolean {
+    const state = this.battleState.value;
+    const rearguard = state[player].rearguard;
+    let interrupted = false;
+
+    for (let i = 0; i < rearguard.length; i++) {
+      const card = rearguard[i];
+      if (!card || card.tipoCarta !== 'trampa' || !card.bocaAbajo) continue;
+
+      if (triggerEvent === 'on_attack_declared' && card.efectoId === 'paralizador') {
+        const { attacker } = payload;
+        console.log('¡Trampa Activada! Paralizador: Interrumpe el ataque.');
+        attacker.hasAttacked = true; // Pierde el ataque
+        interrupted = true;
+        this.consumeTrap(player, i, card, state);
+        break; // Solo activa una trampa del mismo tipo
+      }
+
+      if (triggerEvent === 'before_damage_taken' && card.efectoId === 'manto_espejo') {
+        const { damage } = payload;
+        console.log(`¡Trampa Activada! Manto Espejo: Refleja ${damage} de daño al rival.`);
+        // Reflejar el daño al rival en lugar del jugador actual
+        const rival = player === 'player1' ? 'player2' : 'player1';
+        if (rival === 'player2') state.rivalLp = Math.max(0, state.rivalLp - damage);
+        else state.playerLp = Math.max(0, state.playerLp - damage);
+        
+        interrupted = true; // El daño original (al jugador actual) se cancela
+        this.consumeTrap(player, i, card, state);
+        break;
+      }
+
+      if (triggerEvent === 'on_pokemon_destroyed' && card.efectoId === 'baya_aranja') {
+        const { pokemon } = payload;
+        console.log('¡Trampa Activada! Baya Aranja Sorpresa: El Pokémon sobrevive.');
+        pokemon.isAlive = true;
+        // Restaurar un poco de HP si estaba en 0 (ej. le dejamos 100 HP o su HP base)
+        pokemon.currentHp = Math.max(100, pokemon.currentHp); 
+        interrupted = true; // Se cancela la destrucción
+        this.consumeTrap(player, i, card, state);
+        break;
+      }
+
+      if (triggerEvent === 'after_summon' && card.efectoId === 'agujero_trampa') {
+        const { pokemon, row, slotIndex, owner } = payload;
+        const playerOwner = owner as 'player1' | 'player2';
+        if (pokemon.attack > 500) {
+          console.log('¡Trampa Activada! Agujero Trampa: Destruye al Pokémon recién invocado.');
+          pokemon.isAlive = false;
+          (state[playerOwner] as any)[row][slotIndex] = null;
+          state[playerOwner].graveyard.push(pokemon);
+          // Opcional: interrumpir algo, aunque aquí la acción ya es reactiva
+          this.consumeTrap(player, i, card, state);
+          break;
+        }
+      }
+    }
+    return interrupted;
+  }
+
+  private consumeTrap(player: 'player1' | 'player2', slotIndex: number, card: BattleCard, state: BattleState) {
+    card.bocaAbajo = false; // Se revela brevemente
+    state[player].rearguard[slotIndex] = null;
+    state[player].graveyard.push(card);
+  }
+  // ─────────────────────────────────────────────────────────────────────────────
+
   public executeAttack(
     attackerIndex: number,
     defenderIndex: number | 'direct',
@@ -156,15 +229,27 @@ export class BattleService {
     // Registrar el ataque
     attacker.hasAttacked = true;
 
+    // Disparador: Paralizador
+    if (this.checkTraps(defenderPlayer, 'on_attack_declared', { attacker })) {
+      this.battleState.next({ ...state });
+      return; // El ataque fue interrumpido
+    }
+
     const multiplierBase = 1; // sin type advantage en ataque directo
 
     if (defenderIndex === 'direct') {
       // Ataque directo a los LP cuando no hay bloqueadores
       const directDamage = Math.max(1, attacker.attack);
-      if (defenderPlayer === 'player2') {
-        state.rivalLp = Math.max(0, state.rivalLp - directDamage);
-      } else {
-        state.playerLp = Math.max(0, state.playerLp - directDamage);
+      
+      // Disparador: Manto Espejo
+      const damageReflected = this.checkTraps(defenderPlayer, 'before_damage_taken', { damage: directDamage, attacker });
+      
+      if (!damageReflected) {
+        if (defenderPlayer === 'player2') {
+          state.rivalLp = Math.max(0, state.rivalLp - directDamage);
+        } else {
+          state.playerLp = Math.max(0, state.playerLp - directDamage);
+        }
       }
       this.checkWinCondition(state);
       this.battleState.next({ ...state });
@@ -184,15 +269,22 @@ export class BattleService {
     if (defender.battlePosition === 'defensa') {
       const finalDef = Math.floor(defender.defense * multiplier);
       if (finalAtk > finalDef) {
-        // Daño Perforante
-        defender.isAlive = false;
-        state[defenderPlayer].vanguard[defenderIndex as number] = null;
-        state[defenderPlayer].graveyard.push(defender);
-        const overflowDamage = finalAtk - finalDef;
-        if (defenderPlayer === 'player2') {
-          state.rivalLp = Math.max(0, state.rivalLp - overflowDamage);
-        } else {
-          state.playerLp = Math.max(0, state.playerLp - overflowDamage);
+        // Disparador: Baya Aranja Sorpresa
+        const saved = this.checkTraps(defenderPlayer, 'on_pokemon_destroyed', { pokemon: defender });
+        
+        if (!saved) {
+          // Daño Perforante
+          defender.isAlive = false;
+          state[defenderPlayer].vanguard[defenderIndex as number] = null;
+          state[defenderPlayer].graveyard.push(defender);
+          const overflowDamage = finalAtk - finalDef;
+          
+          // Disparador: Manto Espejo (sobre el daño perforante)
+          const damageReflected = this.checkTraps(defenderPlayer, 'before_damage_taken', { damage: overflowDamage, attacker });
+          if (!damageReflected) {
+            if (defenderPlayer === 'player2') state.rivalLp = Math.max(0, state.rivalLp - overflowDamage);
+            else state.playerLp = Math.max(0, state.playerLp - overflowDamage);
+          }
         }
       } else {
         // ATK <= DEF: No pasa nada, 0 daño
@@ -201,14 +293,21 @@ export class BattleService {
       // Posición de Ataque (comportamiento por defecto)
       defender.currentHp = Math.max(0, defender.currentHp - finalAtk);
       if (defender.currentHp === 0) {
-        defender.isAlive = false;
-        state[defenderPlayer].vanguard[defenderIndex as number] = null;
-        state[defenderPlayer].graveyard.push(defender);
-        // Exceso de daño a LP si se desea (según regla original, el ataque sobrante a HP se aplica a LP)
-        const overflow = finalAtk - defender.hp; // asumimos hp base
-        if (overflow > 0) {
-           if (defenderPlayer === 'player2') state.rivalLp = Math.max(0, state.rivalLp - overflow);
-           else state.playerLp = Math.max(0, state.playerLp - overflow);
+        // Disparador: Baya Aranja Sorpresa
+        const saved = this.checkTraps(defenderPlayer, 'on_pokemon_destroyed', { pokemon: defender });
+        if (!saved) {
+          defender.isAlive = false;
+          state[defenderPlayer].vanguard[defenderIndex as number] = null;
+          state[defenderPlayer].graveyard.push(defender);
+          // Exceso de daño a LP
+          const overflow = finalAtk - defender.hp; // asumimos hp base
+          if (overflow > 0) {
+            const damageReflected = this.checkTraps(defenderPlayer, 'before_damage_taken', { damage: overflow, attacker });
+            if (!damageReflected) {
+               if (defenderPlayer === 'player2') state.rivalLp = Math.max(0, state.rivalLp - overflow);
+               else state.playerLp = Math.max(0, state.playerLp - overflow);
+            }
+          }
         }
       }
     }
@@ -314,6 +413,11 @@ export class BattleService {
     if (state[player][row][slotIndex] !== null) return;
     const battleCard = this.toBattleCard(card, position);
     state[player][row][slotIndex] = battleCard;
+    
+    // Disparador: Agujero Trampa (Se verifica si el rival tiene la trampa cuando este jugador invoca)
+    const rival = player === 'player1' ? 'player2' : 'player1';
+    this.checkTraps(rival, 'after_summon', { pokemon: battleCard, row, slotIndex, owner: player });
+
     this.battleState.next({ ...state });
   }
 

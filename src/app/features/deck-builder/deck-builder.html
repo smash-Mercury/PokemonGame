@@ -35,7 +35,14 @@
 
   <div class="header">
     <h1>Arma tu Mazo</h1>
-    <p>Selecciona exactamente <strong>{{ DECK_SIZE }} Pokémon</strong> de los 20 disponibles</p>
+    <p>Selecciona exactamente <strong>{{ DECK_SIZE }} Cartas</strong></p>
+  </div>
+
+  <div class="filter-tabs" *ngIf="!loading">
+    <button class="filter-tab" [class.active]="activeTab === 'todos'" (click)="activeTab = 'todos'">TODOS</button>
+    <button class="filter-tab" [class.active]="activeTab === 'pokemon'" (click)="activeTab = 'pokemon'">POKÉMON</button>
+    <button class="filter-tab" [class.active]="activeTab === 'ayuda'" (click)="activeTab = 'ayuda'">AYUDAS</button>
+    <button class="filter-tab" [class.active]="activeTab === 'trampa'" (click)="activeTab = 'trampa'">TRAMPAS</button>
   </div>
 
   <!-- Panel de preview del mazo con 15 slots -->
@@ -66,9 +73,9 @@
   </div>
 
   <!-- ESTADO 3: Cargado CON cartas -->
-  <div *ngIf="!loading && availableCards.length > 0" class="cards-grid">
+  <div *ngIf="!loading && filteredAvailableCards.length > 0" class="cards-grid">
     <div class="card-wrapper" 
-         *ngFor="let card of availableCards"
+         *ngFor="let card of filteredAvailableCards"
          [class.selected]="isSelected(card)"
          [class.disabled]="!isSelected(card) && isDeckFull"
          (click)="(!isSelected(card) && isDeckFull) ? null : toggleSelection(card)">
@@ -79,5 +86,9 @@
       
       <app-pokemon-card [card]="card"></app-pokemon-card>
     </div>
+  </div>
+
+  <div *ngIf="!loading && availableCards.length > 0 && filteredAvailableCards.length === 0" class="empty-state">
+    <p>No hay cartas disponibles de este tipo.</p>
   </div>
 </div>

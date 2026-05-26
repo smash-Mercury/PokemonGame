@@ -9,4 +9,7 @@ export interface GameCard {
   specialAbility: string;
   rarity: string;
   isUnlocked?: boolean;
+  tipoCarta?: 'pokemon' | 'ayuda' | 'trampa';
+  efectoTexto?: string;
+  efectoId?: string;
 }

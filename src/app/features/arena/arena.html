@@ -21,6 +21,13 @@
 ════════════════════════════════════════════════════════════════ -->
 <div class="arena-container" *ngIf="!loading && !loadError && state">
 
+  <!-- ── MENSAJE DE MAGIA ACTIVADA ─────────────────────────────────── -->
+  <div class="magic-message-overlay" *ngIf="activatedMagicMessage">
+    <div class="magic-message-box">
+      {{ activatedMagicMessage }}
+    </div>
+  </div>
+
   <!-- ── MODAL: SORTEO DE MONEDA ───────────────────────────────────── -->
   <div class="coin-modal-overlay" *ngIf="showCoinFlip">
     <div class="coin-modal">
@@ -109,7 +116,9 @@
 
       <div class="battle-grid">
         <div class="slot"
-             *ngFor="let card of state.player2.rearguard; let i = index">
+             *ngFor="let card of state.player2.rearguard; let i = index"
+             (click)="selectDefender(i, card, 'rearguard')"
+             [class.enemy-targetable]="pendingEnemyReturnSelection && card">
           <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p2', row:'rearguard', idx:i}"></ng-container>
         </div>
       </div>
@@ -119,8 +128,9 @@
       <div class="battle-grid">
         <div class="slot"
              *ngFor="let card of state.player2.vanguard; let i = index"
-             (click)="selectDefender(i, card)"
-             [class.targetable]="selectedAttackerIndex !== null && card && card.isAlive">
+             (click)="selectDefender(i, card, 'vanguard')"
+             [class.targetable]="selectedAttackerIndex !== null && card && card.isAlive"
+             [class.enemy-targetable]="pendingEnemyReturnSelection && card">
           <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p2', row:'vanguard', idx:i}"></ng-container>
         </div>
       </div>
@@ -214,6 +224,7 @@
              (click)="onCardClick('vanguard', i, card)"
              [class.selected-attacker]="selectedAttackerIndex === i"
              [class.selectable]="state.turnPhase === 'BATTLE_PHASE' && card && card.isAlive && !card.hasAttacked && card.battlePosition === 'ataque'"
+             [class.buff-targetable]="pendingBuffSelection && card"
              [class.summon-target]="isValidSummonTarget('vanguard', i)">
           <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p1', row:'vanguard', idx:i}"></ng-container>
         </div>
@@ -226,6 +237,7 @@
         <div class="slot"
              *ngFor="let card of state.player1.rearguard; let i = index"
              (click)="onCardClick('rearguard', i, card)"
+             [class.buff-targetable]="pendingBuffSelection && card"
              [class.summon-target]="isValidSummonTarget('rearguard', i)">
           <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p1', row:'rearguard', idx:i}"></ng-container>
         </div>

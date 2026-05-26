@@ -32,6 +32,10 @@ export class PokemonCard {
 
   // Valores OKLCH de alta luminosidad para acentos y neón
   getTypeOklch(type: string): string {
+    const tipo = this.card.tipoCarta || 'pokemon';
+    if (tipo === 'ayuda') return 'oklch(0.7 0.2 160)'; // Turquesa
+    if (tipo === 'trampa') return 'oklch(0.5 0.25 320)'; // Magenta
+
     const oklchColors: Record<string, string> = {
       fire: 'oklch(0.7 0.25 25)',     // Rojo vibrante
       water: 'oklch(0.7 0.2 240)',    // Azul vibrante
@@ -56,6 +60,10 @@ export class PokemonCard {
   }
 
   getPastelBgColor(type: string): string {
+    const tipo = this.card.tipoCarta || 'pokemon';
+    if (tipo === 'ayuda') return '#ccffec'; // Esmeralda pastel
+    if (tipo === 'trampa') return '#ebd4f4'; // Morado pastel
+
     const pastelColors: Record<string, string> = {
       fire: '#ffcccc',
       water: '#cce5ff',
@@ -80,8 +88,16 @@ export class PokemonCard {
   }
 
   getFlavorText(): string {
+    const tipo = this.card.tipoCarta || 'pokemon';
+    if (tipo === 'ayuda') return 'Magia: Altera el campo de batalla a tu favor.';
+    if (tipo === 'trampa') return 'Trampa: Sorprende a tu rival con efectos inesperados.';
+    
     const typesStr = this.card.types.map(t => t.toUpperCase()).join(' / ');
     return `Un Pokémon de tipo ${typesStr} muy hábil y respetado en el campo de batalla.`;
+  }
+
+  get isBocaAbajo(): boolean {
+    return (this.card as any).bocaAbajo ?? false;
   }
 
   @HostListener('mousemove', ['$event'])

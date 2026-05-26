@@ -8,6 +8,13 @@
     <p class="subtitle-text">Cartas descubiertas listas para el duelo</p>
   </div>
 
+  <div class="filter-tabs" *ngIf="!loading">
+    <button class="filter-tab" [class.active]="activeTab === 'todos'" (click)="activeTab = 'todos'">TODOS</button>
+    <button class="filter-tab" [class.active]="activeTab === 'pokemon'" (click)="activeTab = 'pokemon'">POKÉMON</button>
+    <button class="filter-tab" [class.active]="activeTab === 'ayuda'" (click)="activeTab = 'ayuda'">AYUDAS</button>
+    <button class="filter-tab" [class.active]="activeTab === 'trampa'" (click)="activeTab = 'trampa'">TRAMPAS</button>
+  </div>
+
   <!-- ESTADO 1: Cargando -->
   <div *ngIf="loading" class="loading-state">
     <div class="spinner"></div>
@@ -20,7 +27,11 @@
   </div>
 
   <!-- ESTADO 3: Cargado CON cartas -->
-  <div *ngIf="!loading && cards.length > 0" class="cards-grid">
-    <app-pokemon-card *ngFor="let card of cards" [card]="card"></app-pokemon-card>
+  <div *ngIf="!loading && filteredCards.length > 0" class="cards-grid">
+    <app-pokemon-card *ngFor="let card of filteredCards" [card]="card"></app-pokemon-card>
+  </div>
+
+  <div *ngIf="!loading && cards.length > 0 && filteredCards.length === 0" class="empty-state">
+    <p>No hay cartas de este tipo en tu colección.</p>
   </div>
 </div>

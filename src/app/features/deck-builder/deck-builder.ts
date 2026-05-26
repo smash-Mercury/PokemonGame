@@ -27,15 +27,29 @@ export class DeckBuilder implements OnInit, OnDestroy {
   showSuccessModal = false;   // Controla el modal de éxito
   saveError: string | null = null; // Controla el modal de error
 
-  readonly DECK_SIZE = 15;
+  readonly DECK_SIZE = 20;
 
-  // 20 Pokémon de la Primera Generación distribuidos en tipos variados
+  // 20 Pokémon de la Primera Generación distribuidos en tipos variados + 8 Cartas de Efecto
   private poolIds = [
     1, 4, 7, 25, 52,    // Bulbasaur, Charmander, Squirtle, Pikachu, Meowth
     39, 63, 92, 95, 129, // Jigglypuff, Abra, Gastly, Onix, Magikarp
     54, 58, 66, 74, 81,  // Psyduck, Growlithe, Machop, Geodude, Magnemite
-    116, 131, 137, 143, 133 // Horsea, Lapras, Porygon, Snorlax, Eevee
+    116, 131, 137, 143, 133, // Horsea, Lapras, Porygon, Snorlax, Eevee
+    1001, 1002, 1003, 1004, // Magias
+    1005, 1006, 1007, 1008  // Trampas
   ];
+
+  activeTab: 'todos' | 'pokemon' | 'ayuda' | 'trampa' = 'todos';
+
+  get filteredAvailableCards(): GameCard[] {
+    const unselected = this.availableCards.filter(c => !this.selectedCards.find(sc => sc.id === c.id));
+    if (this.activeTab === 'todos') return unselected;
+    return unselected.filter(c => (c.tipoCarta || 'pokemon') === this.activeTab);
+  }
+
+  get availableCardsUnselected() {
+    return this.filteredAvailableCards;
+  }
 
   // Array de slots vacíos para mostrar en el UI
   get deckSlots(): (GameCard | null)[] {

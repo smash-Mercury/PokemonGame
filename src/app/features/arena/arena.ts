@@ -43,13 +43,21 @@ export class Arena implements OnInit, OnDestroy {
   public selectedAttackerIndex: number | null = null;
 
   // ── Animación e Invocación ───────────────────────────────────────────────────
+  public activatedMagicMessage: string | null = null;
   public summoningCardIndex: number | null = null; // índice en la mano que está volando
   public animatingSlot: { row: 'vanguard' | 'rearguard', index: number } | null = null;
   public pendingSummon: { row: 'vanguard' | 'rearguard', index: number, card: GameCard } | null = null;
   public pendingPositionChange: { row: 'vanguard' | 'rearguard', index: number, card: BattleCard } | null = null;
+  public pendingBuffSelection = false;
+  public pendingEnemyReturnSelection = false;
 
-  // IDs del pool de la IA (Gen 1 y 2, 15 opciones)
-  private aiPoolIds = [150, 143, 133, 39, 65, 94, 6, 9, 3, 131, 59, 149, 248, 130, 197];
+  // IDs del pool de la IA (Gen 1 y 2 + Magias/Trampas, 20 opciones)
+  private aiPoolIds = [
+    150, 143, 133, 39, 65, 
+    94, 6, 9, 3, 131, 
+    59, 149, 248, 130, 197,
+    1001, 1002, 1005, 1008, 1003
+  ];
 
   // ── Getters ──────────────────────────────────────────────────────────────────
 
@@ -105,10 +113,10 @@ export class Arena implements OnInit, OnDestroy {
       // ── PASO 4: Fetch de las 15 cartas desde PokeAPI ──────────────────────
       console.log('4. Obteniendo cartas desde PokeAPI...');
 
-      // Usar todas las cartas del mazo (hasta 15)
-      const playerIds = savedIds.slice(0, 15);
-      // IA: 15 cartas aleatorias del pool
-      const aiIds = this.pickRandom(this.aiPoolIds, 15);
+      // Usar todas las cartas del mazo (hasta 20)
+      const playerIds = savedIds.slice(0, 20);
+      // IA: 20 cartas aleatorias del pool
+      const aiIds = this.pickRandom(this.aiPoolIds, 20);
 
       const [playerDeck, enemyDeck] = await Promise.all([
         Promise.all(playerIds.map((id: number) => this.pokeapi.getPokemonCard(id))),
@@ -119,7 +127,7 @@ export class Arena implements OnInit, OnDestroy {
       this.battleService.startGame(playerDeck, enemyDeck);
       console.log('5. ¡Partida iniciada!');
 
-      // Repartir mano inicial: 5 cartas al jugador (quedan 10 en mazo)
+      // Repartir mano inicial: 5 cartas al jugador (quedan 15 en mazo)
       this.drawInitialHand(5);
       console.log(`5b. Mano repartida: ${this.playerHand.length} cartas. Mazo restante: ${this.battleService.currentState.player1.deck.length}.`);
 
@@ -196,7 +204,72 @@ export class Arena implements OnInit, OnDestroy {
   /** Seleccionar una carta de la mano */
   selectHandCard(index: number) {
     if (!this.isMainPhase) return;
+    
+    const card = this.playerHand[index];
+    if (card.tipoCarta === 'ayuda') {
+      this.activateMagicCard(index, card);
+      return;
+    }
+
     this.selectedHandIndex = this.selectedHandIndex === index ? null : index;
+  }
+
+  activateMagicCard(index: number, card: GameCard) {
+    const state = this.battleService.currentState;
+    
+    // Si la magia requiere selección interactiva, no descartamos hasta terminar
+    if (card.efectoId === 'ataque_x') {
+      this.pendingBuffSelection = true;
+      this.activatedMagicMessage = `Selecciona uno de tus Pokémon\npara aumentar su ATK`;
+      this.selectedHandIndex = index; // Mantenemos la magia seleccionada
+      return;
+    }
+    
+    if (card.efectoId === 'cuerda_huida') {
+      this.pendingEnemyReturnSelection = true;
+      this.activatedMagicMessage = `Selecciona un Pokémon Rival\npara devolverlo a su mano`;
+      this.selectedHandIndex = index;
+      return;
+    }
+
+    // Descartar de la mano si no es interactiva o ya terminó su interactividad
+    this.playerHand = this.playerHand.filter((_, i) => i !== index);
+    
+    // Efectos Automáticos
+    if (card.efectoId === 'pocion_maxima') {
+      state.playerLp = Math.min(4000, state.playerLp + 1000);
+      this.battleService['battleState'].next({ ...state }); // Forzar actualización de UI si es necesario
+    } else if (card.efectoId === 'investigacion_oak') {
+      this.drawOneCard();
+      setTimeout(() => this.drawOneCard(), 500); // Pequeño delay visual
+    }
+
+    // Mostrar mensaje
+    this.activatedMagicMessage = `¡${card.name.toUpperCase()} ACTIVADA!\n${card.efectoTexto || ''}`;
+    console.log(`Efecto de Ayuda Activado [${card.name}]:`, card.efectoTexto);
+    
+    setTimeout(() => {
+      this.activatedMagicMessage = null;
+      this.cdr.detectChanges();
+    }, 2500);
+    this.cdr.detectChanges();
+  }
+
+  finishInteractiveMagic() {
+    if (this.selectedHandIndex === null) return;
+    const card = this.playerHand[this.selectedHandIndex];
+    this.playerHand = this.playerHand.filter((_, i) => i !== this.selectedHandIndex);
+    
+    this.pendingBuffSelection = false;
+    this.pendingEnemyReturnSelection = false;
+    this.selectedHandIndex = null;
+    
+    this.activatedMagicMessage = `¡${card.name.toUpperCase()} ACTIVADA!\nEfecto resuelto.`;
+    setTimeout(() => {
+      this.activatedMagicMessage = null;
+      this.cdr.detectChanges();
+    }, 2000);
+    this.cdr.detectChanges();
   }
 
   /** Invocar carta de la mano al tablero */
@@ -210,7 +283,28 @@ export class Arena implements OnInit, OnDestroy {
 
     const card = this.playerHand[this.selectedHandIndex];
 
-    // En lugar de colocarla inmediatamente, abrimos el menú de posición
+    if (card.tipoCarta === 'trampa') {
+      // Animación de invocar trampa
+      this.summoningCardIndex = this.selectedHandIndex;
+      this.animatingSlot = { row, index: slotIndex };
+      
+      setTimeout(() => {
+        // Colocar boca abajo
+        this.battleService.placeCardOnBoard('player1', row, slotIndex, card, 'defensa');
+        const state = this.battleService.currentState;
+        const bCard = state.player1[row][slotIndex];
+        if (bCard) bCard.bocaAbajo = true;
+
+        this.playerHand = this.playerHand.filter((_, i) => i !== this.selectedHandIndex);
+        this.selectedHandIndex = null;
+        this.summoningCardIndex = null;
+        this.animatingSlot = null;
+        this.cdr.detectChanges();
+      }, 400);
+      return;
+    }
+
+    // En lugar de colocarla inmediatamente, abrimos el menú de posición para Pokemon
     this.pendingSummon = { row, index: slotIndex, card };
   }
 
@@ -260,7 +354,17 @@ export class Arena implements OnInit, OnDestroy {
     if (this.isAiTurn) return;
 
     if (!card) {
-      this.summonCard(row, index);
+      if (!this.pendingBuffSelection && !this.pendingEnemyReturnSelection) {
+        this.summonCard(row, index);
+      }
+      return;
+    }
+
+    if (this.pendingBuffSelection) {
+      // Aplicar Ataque X
+      card.attack += 300;
+      card.temporaryAttackBuff += 300;
+      this.finishInteractiveMagic();
       return;
     }
 
@@ -306,8 +410,31 @@ export class Arena implements OnInit, OnDestroy {
     this.selectedAttackerIndex = this.selectedAttackerIndex === index ? null : index;
   }
 
-  selectDefender(index: number, card: BattleCard | null) {
+  selectDefender(index: number, card: BattleCard | null, row: 'vanguard' | 'rearguard' = 'vanguard') {
     if (this.isAiTurn) return;
+    
+    if (this.pendingEnemyReturnSelection) {
+      if (!card || !card.isAlive) return;
+      const state = this.battleService.currentState;
+      // Convertimos la BattleCard de vuelta a GameCard perdiendo sus estados temporales
+      const originalCard: GameCard = { ...card };
+      delete (originalCard as any).currentHp;
+      delete (originalCard as any).isAlive;
+      delete (originalCard as any).battlePosition;
+      delete (originalCard as any).hasAttacked;
+      delete (originalCard as any).turnSummoned;
+      delete (originalCard as any).hasChangedPosition;
+      delete (originalCard as any).bocaAbajo;
+      delete (originalCard as any).baseAttack;
+      delete (originalCard as any).temporaryAttackBuff;
+
+      state.player2[row][index] = null;
+      state.player2.hand.push(originalCard);
+      
+      this.finishInteractiveMagic();
+      return;
+    }
+
     if (this.state.turnPhase !== 'BATTLE_PHASE') return;
     if (this.selectedAttackerIndex === null) return;
     if (!card || !card.isAlive) return;
@@ -380,7 +507,11 @@ export class Arena implements OnInit, OnDestroy {
   /** ¿El slot vacío es un objetivo válido para invocar? */
   isValidSummonTarget(row: 'vanguard' | 'rearguard', index: number): boolean {
     if (this.selectedHandIndex === null) return false;
+    if (this.pendingBuffSelection || this.pendingEnemyReturnSelection) return false;
     if (!this.isMainPhase) return false;
+    const card = this.playerHand[this.selectedHandIndex];
+    if (card.tipoCarta === 'ayuda') return false;
+    if (card.tipoCarta === 'trampa' && row !== 'rearguard') return false;
     return this.state?.player1[row][index] === null;
   }
 

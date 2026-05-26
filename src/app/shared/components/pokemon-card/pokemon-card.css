@@ -268,6 +268,71 @@ body.dark-mode .ability-box {
   transform: translateZ(5px);
 }
 
+/* ══════════════════════════════════════════════════
+   REVERSO DE CARTA (BOCA ABAJO)
+══════════════════════════════════════════════════ */
+.card-inner.boca-abajo {
+  background: #111;
+  border: 4px solid #cc0000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-inner.boca-abajo::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: 
+    linear-gradient(135deg, rgba(255,255,255,0.1) 25%, transparent 25%) -50px 0,
+    linear-gradient(225deg, rgba(255,255,255,0.1) 25%, transparent 25%) -50px 0,
+    linear-gradient(315deg, rgba(255,255,255,0.1) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%);
+  background-size: 100px 100px;
+  background-color: #222;
+}
+
+.pokeball-pattern {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, #cc0000 48%, #111 48%, #111 52%, #fff 52%);
+  border: 10px solid #111;
+  position: relative;
+  box-shadow: 0 0 15px rgba(0,0,0,0.8);
+  z-index: 2;
+  transition: opacity 0.3s ease;
+}
+
+.pokeball-pattern::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  background: #fff;
+  border: 8px solid #111;
+  border-radius: 50%;
+}
+
+/* Revelar sutilmente en hover si es trampa del jugador */
+:host-context(.player-row) .card-container:hover .card-inner.boca-abajo .pokeball-pattern {
+  opacity: 0.15;
+}
+
+:host-context(.player-row) .card-container:hover .card-inner.boca-abajo::before {
+  opacity: 0.15;
+}
+
+:host-context(.player-row) .card-container:hover .card-inner.boca-abajo {
+  background: var(--card-bg) !important;
+  border-color: var(--type-color) !important;
+}
+
 .flavor-text {
   font-size: 0.65rem;
   color: var(--text-muted);

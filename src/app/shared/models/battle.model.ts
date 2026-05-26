@@ -9,6 +9,9 @@ export interface BattleCard extends GameCard {
   hasAttacked: boolean;
   turnSummoned: number;
   hasChangedPosition: boolean;
+  bocaAbajo?: boolean;
+  baseAttack: number;
+  temporaryAttackBuff: number;
 }
 
 export interface PlayerState {
