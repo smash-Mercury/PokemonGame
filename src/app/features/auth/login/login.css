@@ -5,7 +5,7 @@
   min-height: 100vh;
   padding: 2rem;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 .auth-card {
@@ -99,6 +99,7 @@ input.invalid {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -107,15 +108,18 @@ input.invalid {
 
 .pikachu-welcome {
   position: absolute;
-  right: 5%;
+  right: 5vw;
   top: 50%;
-  width: 45vw; /* Aumentado basado en el ancho del viewport */
+  width: 30vw;
+  /* Tamaño reducido para ser más discreto */
   height: auto;
-  max-height: 80vh;
+  max-height: 60vh;
   z-index: 1;
   opacity: 0;
-  pointer-events: none; /* Para que no interfiera si se pasa por encima */
-  transform: translateY(-50%); /* Centrado vertical base */
+  pointer-events: none;
+  /* Para que no interfiera si se pasa por encima */
+  transform: translateY(-50%);
+  /* Centrado vertical base */
   animation: slideInFadePikachu 2s ease-out forwards;
 }
 
@@ -123,6 +127,32 @@ input.invalid {
   0% {
     opacity: 0;
     transform: translateY(-50%) translateX(100px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.gre-welcome {
+  position: absolute;
+  left: 5vw;
+  top: 50%;
+  width: 30vw;
+  height: auto;
+  max-height: 60vh;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: slideInFadeGre 2s ease-out forwards;
+}
+
+@keyframes slideInFadeGre {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-100px);
   }
   100% {
     opacity: 1;

@@ -39,10 +39,17 @@
   </div>
 
   <div class="filter-tabs" *ngIf="!loading">
-    <button class="filter-tab" [class.active]="activeTab === 'todos'" (click)="activeTab = 'todos'">TODOS</button>
-    <button class="filter-tab" [class.active]="activeTab === 'pokemon'" (click)="activeTab = 'pokemon'">POKÉMON</button>
-    <button class="filter-tab" [class.active]="activeTab === 'ayuda'" (click)="activeTab = 'ayuda'">AYUDAS</button>
-    <button class="filter-tab" [class.active]="activeTab === 'trampa'" (click)="activeTab = 'trampa'">TRAMPAS</button>
+    <button class="filter-tab" [class.active]="activeTab === 'todos'" (click)="onTabChange('todos')">TODOS</button>
+    <button class="filter-tab" [class.active]="activeTab === 'pokemon'" (click)="onTabChange('pokemon')">POKÉMON</button>
+    <button class="filter-tab" [class.active]="activeTab === 'ayuda'" (click)="onTabChange('ayuda')">AYUDAS</button>
+    <button class="filter-tab" [class.active]="activeTab === 'trampa'" (click)="onTabChange('trampa')">TRAMPAS</button>
+  </div>
+
+  <div class="generation-filter" *ngIf="!loading && (activeTab === 'pokemon' || activeTab === 'todos')">
+    <label for="genSelect">Filtrar por:</label>
+    <select id="genSelect" [(ngModel)]="selectedGeneration" (change)="onGenerationChange()">
+      <option *ngFor="let gen of generations" [ngValue]="gen.id">{{ gen.name }}</option>
+    </select>
   </div>
 
   <!-- Panel de preview del mazo con 15 slots -->
@@ -90,5 +97,11 @@
 
   <div *ngIf="!loading && availableCards.length > 0 && filteredAvailableCards.length === 0" class="empty-state">
     <p>No hay cartas disponibles de este tipo.</p>
+  </div>
+
+  <div class="pagination-controls" *ngIf="!loading && (activeTab === 'pokemon' || activeTab === 'todos')">
+    <button class="btn-secondary" [disabled]="currentPage === 1" (click)="prevPage()">← Anterior</button>
+    <span class="page-info">Página {{ currentPage }} de {{ totalPages }}</span>
+    <button class="btn-secondary" [disabled]="currentPage === totalPages" (click)="nextPage()">Siguiente →</button>
   </div>
 </div>

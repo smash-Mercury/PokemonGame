@@ -6,10 +6,24 @@ import { GameCard } from '../../shared/models/game-card.model';
 import { PokemonCard } from '../../shared/components/pokemon-card/pokemon-card';
 import { Router, RouterLink } from '@angular/router';
 
+import { FormsModule } from '@angular/forms';
+
+const GENERATIONS = [
+  { id: 0, name: 'Todas', start: 1, end: 905 },
+  { id: 1, name: 'Generación 1', start: 1, end: 151 },
+  { id: 2, name: 'Generación 2', start: 152, end: 251 },
+  { id: 3, name: 'Generación 3', start: 252, end: 386 },
+  { id: 4, name: 'Generación 4', start: 387, end: 493 },
+  { id: 5, name: 'Generación 5', start: 494, end: 649 },
+  { id: 6, name: 'Generación 6', start: 650, end: 721 },
+  { id: 7, name: 'Generación 7', start: 722, end: 809 },
+  { id: 8, name: 'Generación 8', start: 810, end: 905 }
+];
+
 @Component({
   selector: 'app-deck-builder',
   standalone: true,
-  imports: [CommonModule, PokemonCard, RouterLink],
+  imports: [CommonModule, PokemonCard, RouterLink, FormsModule],
   templateUrl: './deck-builder.html',
   styleUrl: './deck-builder.css'
 })
@@ -29,15 +43,11 @@ export class DeckBuilder implements OnInit, OnDestroy {
 
   readonly DECK_SIZE = 20;
 
-  // 20 Pokémon de la Primera Generación distribuidos en tipos variados + 8 Cartas de Efecto
-  private poolIds = [
-    1, 4, 7, 25, 52,    // Bulbasaur, Charmander, Squirtle, Pikachu, Meowth
-    39, 63, 92, 95, 129, // Jigglypuff, Abra, Gastly, Onix, Magikarp
-    54, 58, 66, 74, 81,  // Psyduck, Growlithe, Machop, Geodude, Magnemite
-    116, 131, 137, 143, 133, // Horsea, Lapras, Porygon, Snorlax, Eevee
-    1001, 1002, 1003, 1004, // Magias
-    1005, 1006, 1007, 1008  // Trampas
-  ];
+  generations = GENERATIONS;
+  selectedGeneration = 1; // Default to Gen 1
+  currentPage = 1;
+  readonly PAGE_SIZE = 50;
+  totalPages = 1;
 
   activeTab: 'todos' | 'pokemon' | 'ayuda' | 'trampa' = 'todos';
 
@@ -74,10 +84,44 @@ export class DeckBuilder implements OnInit, OnDestroy {
     this.loading = true;
     const loadedCards: GameCard[] = [];
     try {
-      for (const id of this.poolIds) {
-        const card = await this.pokeapi.getPokemonCard(id);
-        loadedCards.push(card);
+      const gen = this.generations.find(g => g.id === this.selectedGeneration) || this.generations[1];
+      
+      let startId = gen.start;
+      let endId = gen.end;
+      
+      const totalPokemonInGen = endId - startId + 1;
+      this.totalPages = Math.ceil(totalPokemonInGen / this.PAGE_SIZE);
+      
+      if (this.currentPage > this.totalPages) {
+        this.currentPage = 1;
       }
+
+      const pageStartId = startId + (this.currentPage - 1) * this.PAGE_SIZE;
+      const pageEndId = Math.min(pageStartId + this.PAGE_SIZE - 1, endId);
+
+      const promises = [];
+      for (let i = pageStartId; i <= pageEndId; i++) {
+        promises.push(this.pokeapi.getPokemonCard(i));
+      }
+      
+      const results = await Promise.allSettled(promises);
+      for (const res of results) {
+        if (res.status === 'fulfilled') {
+          loadedCards.push(res.value);
+        }
+      }
+
+      if (this.activeTab !== 'pokemon') {
+        for (let i = 1001; i <= 1008; i++) {
+          try {
+            const card = await this.pokeapi.getPokemonCard(i);
+            if (this.activeTab === 'todos' || card.tipoCarta === this.activeTab) {
+               loadedCards.push(card);
+            }
+          } catch(e) {}
+        }
+      }
+
       if (this.isMounted) {
         this.availableCards = loadedCards;
       }
@@ -116,12 +160,19 @@ export class DeckBuilder implements OnInit, OnDestroy {
         return;
       }
 
-      // Cruzar los IDs guardados con las cartas disponibles ya cargadas en el pool
+      // Cruzar los IDs guardados con las cartas disponibles ya cargadas en el pool o buscarlas a la API
       const savedIds: number[] = data.cartas;
       const restored: GameCard[] = [];
 
       for (const id of savedIds) {
-        const match = this.availableCards.find(c => c.id === id);
+        let match = this.availableCards.find(c => c.id === id);
+        if (!match) {
+          try {
+            match = await this.pokeapi.getPokemonCard(id);
+          } catch(e) {
+            console.error(`Error restaurando la carta ${id}`, e);
+          }
+        }
         if (match) {
           restored.push(match);
         }
@@ -137,7 +188,33 @@ export class DeckBuilder implements OnInit, OnDestroy {
     }
   }
 
-  // ─── Selección de cartas ─────────────────────────────────────────────────────
+  // ─── Selección de cartas y Paginación ─────────────────────────────────────────
+
+  onTabChange(tab: 'todos' | 'pokemon' | 'ayuda' | 'trampa') {
+    this.activeTab = tab;
+    this.currentPage = 1;
+    this.loadPool();
+  }
+
+  onGenerationChange() {
+    this.currentPage = 1;
+    this.activeTab = 'pokemon';
+    this.loadPool();
+  }
+
+  nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+      this.loadPool();
+    }
+  }
+
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+      this.loadPool();
+    }
+  }
 
   toggleSelection(card: GameCard) {
     const idx = this.selectedCards.findIndex(c => c.id === card.id);

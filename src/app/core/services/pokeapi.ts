@@ -22,8 +22,8 @@ export class PokeapiService {
         if (mockCard) return mockCard;
       }
       
-      if (idOrName < 1 || idOrName > 251) {
-        throw new Error('Solo se permiten Pokémon de la Generación 1 y 2 (IDs 1-251).');
+      if (idOrName < 1 || (idOrName > 905 && idOrName < 1000)) {
+        throw new Error('Solo se permiten Pokémon hasta la Generación 8 (IDs 1-905).');
       }
       const cached = this.getCachedCard(idOrName);
       if (cached) return cached;
@@ -32,9 +32,9 @@ export class PokeapiService {
     try {
       const response: any = await firstValueFrom(this.http.get(`${this.baseUrl}/pokemon/${idOrName}`));
       
-      // Restricción secundaria por si buscan por nombre y el ID es mayor a 251
-      if (response.id > 251) {
-         throw new Error(`El Pokémon ${response.name} (ID: ${response.id}) no está permitido. Solo Gen 1 y 2.`);
+      // Restricción secundaria por si buscan por nombre y el ID es mayor a 905
+      if (response.id > 905 && response.id < 1000) {
+         throw new Error(`El Pokémon ${response.name} (ID: ${response.id}) no está permitido. Solo hasta Gen 8.`);
       }
 
       const card = this.transformToGameCard(response);
