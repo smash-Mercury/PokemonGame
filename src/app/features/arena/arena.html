@@ -69,6 +69,23 @@
     </div>
   </div>
 
+  <!-- ── MODAL DE CAMBIO DE POSICIÓN ─────────────────────────────── -->
+  <div class="position-modal-overlay" *ngIf="pendingPositionChange">
+    <div class="position-modal">
+      <h2>CAMBIAR POSICIÓN</h2>
+      <p>Elige la nueva posición para {{ pendingPositionChange.card.name }}:</p>
+      <div class="position-btn-group">
+        <button class="btn-primary btn-ataque" 
+                *ngIf="pendingPositionChange.card.battlePosition === 'defensa'"
+                (click)="confirmPositionChange('ataque')">⚔️ CAMBIAR A ATAQUE</button>
+        <button class="btn-secondary btn-defensa" 
+                *ngIf="pendingPositionChange.card.battlePosition === 'ataque'"
+                (click)="confirmPositionChange('defensa')">🛡️ CAMBIAR A DEFENSA</button>
+      </div>
+      <button class="btn-cancel" (click)="cancelPositionChange()">Cancelar</button>
+    </div>
+  </div>
+
   <!-- ══════════════════════════════════════════════════════
        MITAD DEL RIVAL (Arriba)
   ══════════════════════════════════════════════════════════ -->
@@ -194,9 +211,9 @@
       <div class="battle-grid">
         <div class="slot"
              *ngFor="let card of state.player1.vanguard; let i = index"
-             (click)="card ? selectAttacker(i, card) : summonCard('vanguard', i)"
+             (click)="onCardClick('vanguard', i, card)"
              [class.selected-attacker]="selectedAttackerIndex === i"
-             [class.selectable]="state.turnPhase === 'BATTLE_PHASE' && card && card.isAlive"
+             [class.selectable]="state.turnPhase === 'BATTLE_PHASE' && card && card.isAlive && !card.hasAttacked && card.battlePosition === 'ataque'"
              [class.summon-target]="isValidSummonTarget('vanguard', i)">
           <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p1', row:'vanguard', idx:i}"></ng-container>
         </div>
@@ -208,7 +225,7 @@
       <div class="battle-grid">
         <div class="slot"
              *ngFor="let card of state.player1.rearguard; let i = index"
-             (click)="!card && summonCard('rearguard', i)"
+             (click)="onCardClick('rearguard', i, card)"
              [class.summon-target]="isValidSummonTarget('rearguard', i)">
           <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p1', row:'rearguard', idx:i}"></ng-container>
         </div>
@@ -246,7 +263,9 @@
 
   <!-- ── PLANTILLA REUTILIZABLE ────────────────────────────────────── -->
   <ng-template #cardTemplate let-card="card" let-player="player" let-row="row" let-idx="idx">
-    <div class="card-wrapper" *ngIf="card" [class.carta-defensa]="card.battlePosition === 'defensa'">
+    <div class="card-wrapper" *ngIf="card" 
+         [class.carta-defensa]="card.battlePosition === 'defensa'"
+         [class.exhausted-card]="card.hasAttacked">
       <div class="hp-number" [style.color]="getHpColor(getHpPercentage(card))">
         {{ card.currentHp }}
       </div>

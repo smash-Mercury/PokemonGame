@@ -809,3 +809,11 @@
   top: 10px;
   left: -20px;
 }
+
+/* ══════════════════════════════════════════════════
+   ESTADO DE CARTA EXHAUSTA (YA ATACÓ)
+══════════════════════════════════════════════════ */
+.exhausted-card {
+  filter: grayscale(80%) brightness(0.6) sepia(20%) hue-rotate(-20deg) !important;
+  pointer-events: none; /* Previene que se haga click nuevamente para atacar */
+}

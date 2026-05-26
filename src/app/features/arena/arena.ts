@@ -46,6 +46,7 @@ export class Arena implements OnInit, OnDestroy {
   public summoningCardIndex: number | null = null; // índice en la mano que está volando
   public animatingSlot: { row: 'vanguard' | 'rearguard', index: number } | null = null;
   public pendingSummon: { row: 'vanguard' | 'rearguard', index: number, card: GameCard } | null = null;
+  public pendingPositionChange: { row: 'vanguard' | 'rearguard', index: number, card: BattleCard } | null = null;
 
   // IDs del pool de la IA (Gen 1 y 2, 15 opciones)
   private aiPoolIds = [150, 143, 133, 39, 65, 94, 6, 9, 3, 131, 59, 149, 248, 130, 197];
@@ -253,12 +254,54 @@ export class Arena implements OnInit, OnDestroy {
     this.battleService.nextPhase();
   }
 
+  // ── Acciones sobre cartas en el tablero ──────────────────────────────────────
+
+  onCardClick(row: 'vanguard' | 'rearguard', index: number, card: BattleCard | null) {
+    if (this.isAiTurn) return;
+
+    if (!card) {
+      this.summonCard(row, index);
+      return;
+    }
+
+    if (this.state.turnPhase === 'MAIN_PHASE') {
+      this.requestPositionChange(row, index, card);
+    } else if (this.state.turnPhase === 'BATTLE_PHASE') {
+      if (row === 'vanguard') {
+        this.selectAttacker(index, card);
+      }
+    }
+  }
+
+  requestPositionChange(row: 'vanguard' | 'rearguard', index: number, card: BattleCard) {
+    if (card.turnSummoned === this.state.turnNumber) return; // No el mismo turno
+    if (card.hasChangedPosition) return; // 1 vez por turno
+    
+    this.pendingPositionChange = { row, index, card };
+  }
+
+  cancelPositionChange() {
+    this.pendingPositionChange = null;
+  }
+
+  confirmPositionChange(newPosition: 'ataque' | 'defensa') {
+    if (!this.pendingPositionChange) return;
+    const { row, index } = this.pendingPositionChange;
+    this.battleService.changeBattlePosition('player1', row, index, newPosition);
+    this.pendingPositionChange = null;
+  }
+
   // ── Combate ──────────────────────────────────────────────────────────────────
 
   selectAttacker(index: number, card: BattleCard | null) {
     if (this.isAiTurn) return;
     if (this.state.turnPhase !== 'BATTLE_PHASE') return;
     if (!card || !card.isAlive) return;
+    
+    // Bloqueos de ataque
+    if (card.hasAttacked) return;
+    if (card.battlePosition === 'defensa') return;
+
     this.selectedHandIndex = null; // Cancelar selección de mano
     this.selectedAttackerIndex = this.selectedAttackerIndex === index ? null : index;
   }
@@ -296,6 +339,9 @@ export class Arena implements OnInit, OnDestroy {
     if (this.state.turnPhase !== 'BATTLE_PHASE') return;
     if (this.selectedAttackerIndex === null) return;
     if (this.hasEnemyDefenders()) return; // Solo si no hay bloqueadores
+    
+    const attacker = this.state.player1.vanguard[this.selectedAttackerIndex];
+    if (!attacker || attacker.hasAttacked || attacker.battlePosition === 'defensa') return;
 
     this.battleService.executeAttack(this.selectedAttackerIndex, 'direct', 'player1');
     this.selectedAttackerIndex = null;

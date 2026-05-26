@@ -89,7 +89,10 @@ export class BattleService {
       ...card,
       currentHp: card.hp,
       isAlive: true,
-      battlePosition: position
+      battlePosition: position,
+      hasAttacked: false,
+      turnSummoned: this.battleState.value.turnNumber,
+      hasChangedPosition: false
     };
   }
 
@@ -106,6 +109,19 @@ export class BattleService {
       state.turnPhase = 'DRAW_PHASE';
       if (state.currentTurn === 'player1') state.turnNumber++;
       
+      // Resetear estados por turno para el jugador activo
+      const activeP = state[state.currentTurn];
+      const resetCards = (row: (BattleCard | null)[]) => {
+        row.forEach(c => {
+          if (c) {
+            c.hasAttacked = false;
+            c.hasChangedPosition = false;
+          }
+        });
+      };
+      resetCards(activeP.vanguard);
+      resetCards(activeP.rearguard);
+
       // Auto robo
       this.handleDrawPhase(state);
     } else {
@@ -135,7 +151,10 @@ export class BattleService {
     const defenderPlayer = activePlayer === 'player1' ? 'player2' : 'player1';
 
     const attacker = state[activePlayer].vanguard[attackerIndex];
-    if (!attacker || !attacker.isAlive) return;
+    if (!attacker || !attacker.isAlive || attacker.hasAttacked || attacker.battlePosition === 'defensa') return;
+
+    // Registrar el ataque
+    attacker.hasAttacked = true;
 
     const multiplierBase = 1; // sin type advantage en ataque directo
 
@@ -295,6 +314,26 @@ export class BattleService {
     if (state[player][row][slotIndex] !== null) return;
     const battleCard = this.toBattleCard(card, position);
     state[player][row][slotIndex] = battleCard;
+    this.battleState.next({ ...state });
+  }
+
+  /** Cambiar posición de batalla (solo Main Phase, 1 vez por turno, no en turno de invocación) */
+  public changeBattlePosition(player: 'player1' | 'player2', row: 'vanguard' | 'rearguard', slotIndex: number, newPosition: 'ataque' | 'defensa') {
+    const state = this.battleState.value;
+    if (state.turnPhase !== 'MAIN_PHASE') return;
+    if (state.currentTurn !== player) return;
+
+    const card = state[player][row][slotIndex];
+    if (!card) return;
+    
+    // Validar reglas
+    if (card.turnSummoned === state.turnNumber) return;
+    if (card.hasChangedPosition) return;
+    if (card.battlePosition === newPosition) return;
+
+    card.battlePosition = newPosition;
+    card.hasChangedPosition = true;
+    
     this.battleState.next({ ...state });
   }
 }

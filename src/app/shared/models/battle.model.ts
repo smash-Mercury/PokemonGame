@@ -6,6 +6,9 @@ export interface BattleCard extends GameCard {
   currentHp: number;
   isAlive: boolean;
   battlePosition: 'ataque' | 'defensa';
+  hasAttacked: boolean;
+  turnSummoned: number;
+  hasChangedPosition: boolean;
 }
 
 export interface PlayerState {
