@@ -19,6 +19,18 @@
             <span class="slider round"></span>
           </label>
         </div>
+      <div class="setting-item">
+        <div class="setting-info">
+          <h3>Volumen de Música</h3>
+          <p>Ajusta el nivel de la banda sonora global.</p>
+        </div>
+        <div class="setting-action">
+          <input type="range" 
+                 class="volume-slider" 
+                 min="0" max="1" step="0.05" 
+                 [value]="audioService.getVolume()" 
+                 (input)="onVolumeChange($event)">
+        </div>
       </div>
     </div>
 

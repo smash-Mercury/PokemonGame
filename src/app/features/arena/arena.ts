@@ -28,6 +28,8 @@ export class Arena implements OnInit, OnDestroy {
   public state!: BattleState;
   public loading = true;
   public loadError: string | null = null;
+  private originalPlayerDeck: GameCard[] = [];
+  private originalEnemyDeck: GameCard[] = [];
 
   // ── Estado de la Mano del jugador ────────────────────────────────────────────
   public playerHand: GameCard[] = [];
@@ -48,6 +50,7 @@ export class Arena implements OnInit, OnDestroy {
   public animatingSlot: { row: 'vanguard' | 'rearguard', index: number } | null = null;
   public pendingSummon: { row: 'vanguard' | 'rearguard', index: number, card: GameCard } | null = null;
   public pendingPositionChange: { row: 'vanguard' | 'rearguard', index: number, card: BattleCard } | null = null;
+  public pendingRowMovement: { sourceIndex: number, card: BattleCard } | null = null;
   public pendingBuffSelection = false;
   public pendingEnemyReturnSelection = false;
 
@@ -122,6 +125,9 @@ export class Arena implements OnInit, OnDestroy {
         Promise.all(playerIds.map((id: number) => this.pokeapi.getPokemonCard(id))),
         Promise.all(aiIds.map((id: number) => this.pokeapi.getPokemonCard(id)))
       ]);
+
+      this.originalPlayerDeck = [...playerDeck];
+      this.originalEnemyDeck = [...enemyDeck];
 
       console.log('4. Cartas obtenidas. Iniciando juego...');
       this.battleService.startGame(playerDeck, enemyDeck);
@@ -272,7 +278,6 @@ export class Arena implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  /** Invocar carta de la mano al tablero */
   summonCard(row: 'vanguard' | 'rearguard', slotIndex: number) {
     if (this.selectedHandIndex === null) return;
     if (!this.isMainPhase) return;
@@ -282,6 +287,12 @@ export class Arena implements OnInit, OnDestroy {
     if (state.player1[row][slotIndex] !== null) return;
 
     const card = this.playerHand[this.selectedHandIndex];
+    
+    // Bloqueo lógico: Trampas solo en retaguardia
+    if (card.tipoCarta === 'trampa' && row === 'vanguard') {
+      console.warn("Las trampas solo se pueden colocar en la retaguardia.");
+      return;
+    }
 
     if (card.tipoCarta === 'trampa') {
       // Animación de invocar trampa
@@ -348,16 +359,56 @@ export class Arena implements OnInit, OnDestroy {
     this.battleService.nextPhase();
   }
 
+  handleRegresarMenu() {
+    this.router.navigate(['/home']);
+  }
+
+  handleVolverAJugar() {
+    // 1. Ocultar modal e iniciar reinicio
+    this.state.isGameOver = false; // Solo visual antes de reiniciar
+    
+    // 2. Restaurar y mezclar vía startGame, limpia tablero y cementerios y LP
+    this.battleService.startGame([...this.originalPlayerDeck], [...this.originalEnemyDeck]);
+    
+    // 3. Limpiar estado de UI
+    this.playerHand = [];
+    this.selectedHandIndex = null;
+    this.selectedAttackerIndex = null;
+    this.pendingSummon = null;
+    this.pendingPositionChange = null;
+    this.pendingRowMovement = null;
+    this.pendingBuffSelection = false;
+    this.pendingEnemyReturnSelection = false;
+    this.coinResult = null;
+    this.coinResultText = '';
+    this.coinFlipping = false;
+
+    // 4. Repartir 5 cartas
+    this.drawInitialHand(5);
+
+    // 5. Lanzar modal de moneda nuevamente
+    this.showCoinFlip = true;
+    this.cdr.detectChanges();
+  }
+
   // ── Acciones sobre cartas en el tablero ──────────────────────────────────────
 
   onCardClick(row: 'vanguard' | 'rearguard', index: number, card: BattleCard | null) {
     if (this.isAiTurn) return;
 
     if (!card) {
+      if (this.pendingRowMovement && row === 'vanguard') {
+        this.executeRowMovement(index);
+        return;
+      }
       if (!this.pendingBuffSelection && !this.pendingEnemyReturnSelection) {
         this.summonCard(row, index);
       }
       return;
+    }
+
+    if (this.pendingRowMovement) {
+      this.pendingRowMovement = null; // Cancelar movimiento si se hace clic en otra carta
     }
 
     if (this.pendingBuffSelection) {
@@ -393,6 +444,33 @@ export class Arena implements OnInit, OnDestroy {
     const { row, index } = this.pendingPositionChange;
     this.battleService.changeBattlePosition('player1', row, index, newPosition);
     this.pendingPositionChange = null;
+  }
+
+  initiateRowMovement() {
+    if (!this.pendingPositionChange) return;
+    this.pendingRowMovement = {
+      sourceIndex: this.pendingPositionChange.index,
+      card: this.pendingPositionChange.card
+    };
+    this.pendingPositionChange = null;
+  }
+
+  isValidRowMovementTarget(row: 'vanguard' | 'rearguard', index: number): boolean {
+    if (!this.pendingRowMovement) return false;
+    return row === 'vanguard' && this.state?.player1[row][index] === null;
+  }
+
+  executeRowMovement(targetIndex: number) {
+    if (!this.pendingRowMovement || !this.state) return;
+    const { sourceIndex, card } = this.pendingRowMovement;
+    
+    // Mover carta en el estado
+    this.state.player1.vanguard[targetIndex] = card;
+    this.state.player1.rearguard[sourceIndex] = null;
+    
+    card.hasChangedPosition = true; // Usa su límite por turno
+    this.pendingRowMovement = null;
+    this.battleService['battleState'].next({ ...this.state });
   }
 
   // ── Combate ──────────────────────────────────────────────────────────────────
@@ -502,6 +580,14 @@ export class Arena implements OnInit, OnDestroy {
     if (percentage >= 75) return '#00ff00';
     if (percentage >= 40) return '#ffff00';
     return '#ff0000';
+  }
+
+  /** ¿El slot vacío es un objetivo inválido por reglas (ej. Trampa en Vanguardia)? */
+  isInvalidSummonTarget(row: 'vanguard' | 'rearguard', index: number): boolean {
+    if (this.selectedHandIndex === null) return false;
+    const card = this.playerHand[this.selectedHandIndex];
+    if (card && card.tipoCarta === 'trampa' && row === 'vanguard') return true;
+    return false;
   }
 
   /** ¿El slot vacío es un objetivo válido para invocar? */

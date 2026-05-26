@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ThemeService } from '../../core/services/theme';
 import { RouterLink } from '@angular/router';
+import { AudioService } from '../../core/services/audio.service';
+import { ThemeService } from '../../core/services/theme';
 
 @Component({
   selector: 'app-settings',
@@ -12,8 +13,14 @@ import { RouterLink } from '@angular/router';
 })
 export class Settings {
   public themeService = inject(ThemeService);
+  public audioService = inject(AudioService);
 
   toggleTheme() {
     this.themeService.toggleTheme();
+  }
+
+  onVolumeChange(event: any) {
+    const vol = parseFloat(event.target.value);
+    this.audioService.setVolume(vol);
   }
 }

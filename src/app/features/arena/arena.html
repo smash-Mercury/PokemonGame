@@ -58,8 +58,8 @@
       <h1 [class.won]="state.winner === 'player1'" [class.lost]="state.winner === 'player2'">
         {{ state.winner === 'player1' ? '¡HAS GANADO!' : '¡HAS PERDIDO!' }}
       </h1>
-      <button onclick="window.location.reload()" class="btn-primary">Jugar de Nuevo</button>
-      <a routerLink="/home" class="btn-secondary" style="text-decoration:none;">← Menú</a>
+      <button (click)="handleVolverAJugar()" class="btn-primary">Volver a jugar</button>
+      <button (click)="handleRegresarMenu()" class="btn-secondary">Regresar al Menú Principal</button>
     </div>
   </div>
 
@@ -88,6 +88,11 @@
         <button class="btn-secondary btn-defensa" 
                 *ngIf="pendingPositionChange.card.battlePosition === 'ataque'"
                 (click)="confirmPositionChange('defensa')">🛡️ CAMBIAR A DEFENSA</button>
+        
+        <button class="btn-primary" 
+                *ngIf="pendingPositionChange.row === 'rearguard' && pendingPositionChange.card.tipoCarta === 'pokemon' && !pendingPositionChange.card.hasChangedPosition"
+                style="background-color: var(--color-blue); color: white;"
+                (click)="initiateRowMovement()">⬆️ MOVER AL FRENTE</button>
       </div>
       <button class="btn-cancel" (click)="cancelPositionChange()">Cancelar</button>
     </div>
@@ -225,7 +230,9 @@
              [class.selected-attacker]="selectedAttackerIndex === i"
              [class.selectable]="state.turnPhase === 'BATTLE_PHASE' && card && card.isAlive && !card.hasAttacked && card.battlePosition === 'ataque'"
              [class.buff-targetable]="pendingBuffSelection && card"
-             [class.summon-target]="isValidSummonTarget('vanguard', i)">
+             [class.summon-target]="isValidSummonTarget('vanguard', i) || isValidRowMovementTarget('vanguard', i)"
+             [style.cursor]="isInvalidSummonTarget('vanguard', i) ? 'not-allowed' : null"
+             [style.opacity]="isInvalidSummonTarget('vanguard', i) ? '0.5' : null">
           <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p1', row:'vanguard', idx:i}"></ng-container>
         </div>
       </div>
@@ -281,10 +288,10 @@
       <div class="hp-number" [style.color]="getHpColor(getHpPercentage(card))">
         {{ card.currentHp }}
       </div>
-      <app-pokemon-card [card]="card"></app-pokemon-card>
+      <app-pokemon-card [card]="card" [player]="player"></app-pokemon-card>
     </div>
     <div class="empty-slot" *ngIf="!card">
-      <span *ngIf="isValidSummonTarget(row, idx)">✚</span>
+      <span *ngIf="isValidSummonTarget(row, idx) || isValidRowMovementTarget(row, idx)">✚</span>
     </div>
   </ng-template>
 

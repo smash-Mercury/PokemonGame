@@ -1,7 +1,7 @@
 import { Injectable, inject, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { BattleService } from './battle.service';
-import { BattleState, BattleCard } from '../../shared/models/battle.model';
+import { BattleState, BattleCard, PlayerState } from '../../shared/models/battle.model';
 
 @Injectable({ providedIn: 'root' })
 export class AiService implements OnDestroy {
@@ -73,27 +73,80 @@ export class AiService implements OnDestroy {
         s.player2.hand = []; // vaciamos mano temporalmente
         
         for (const card of handCards) {
-          // Determinar posición según nuevas reglas
-          let position: 'ataque' | 'defensa' = 'ataque';
-          if (s.rivalLp < 1500) {
-            position = 'defensa'; // Prioridad protegerse
-          } else if (card.defense > card.attack) {
-            position = 'defensa';
-          } else if (card.attack > card.defense && card.attack > 150) {
-            position = 'ataque';
+          if (card.tipoCarta === 'ayuda') {
+            if (card.efectoId === 'pocion_maxima' && s.rivalLp < 3000) {
+              s.rivalLp += 1000;
+              if (s.rivalLp > 4000) s.rivalLp = 4000;
+              s.player2.graveyard.push(card);
+              console.log('IA usa Poción Máxima');
+              await this.delay(800);
+            } else if (card.efectoId === 'ataque_x') {
+              const target = this.getHighestAttackPokemon(s.player2);
+              if (target) {
+                target.attack += 300;
+                target.temporaryAttackBuff += 300;
+                s.player2.graveyard.push(card);
+                console.log('IA usa Ataque X');
+                await this.delay(800);
+              } else {
+                s.player2.hand.push(card);
+              }
+            } else if (card.efectoId === 'investigacion_oak') {
+              for (let k = 0; k < 2; k++) {
+                if (s.player2.deck.length > 0) s.player2.hand.push(s.player2.deck.shift()!);
+              }
+              s.player2.graveyard.push(card);
+              console.log('IA usa Investigación Oak');
+              await this.delay(800);
+            } else if (card.efectoId === 'cuerda_huida') {
+              const targetInfo = this.getStrongestEnemyPokemon(s.player1);
+              if (targetInfo && targetInfo.card.attack >= 500) {
+                s.player1[targetInfo.row][targetInfo.index] = null;
+                s.player1.hand.push(targetInfo.card);
+                s.player2.graveyard.push(card);
+                console.log('IA usa Cuerda Huida');
+                await this.delay(800);
+              } else {
+                s.player2.hand.push(card);
+              }
+            } else {
+              s.player2.hand.push(card);
+            }
+            this.battleService['battleState'].next({ ...s });
+            continue;
           }
 
-          // Buscar espacio vacío en Vanguardia primero
-          let placed = false;
-          for (let i = 0; i < s.player2.vanguard.length; i++) {
-            if (s.player2.vanguard[i] === null) {
-              this.battleService.placeCardOnBoard('player2', 'vanguard', i, card, position);
-              placed = true;
-              await this.delay(800); // Pausa visual por cada invocación
-              break;
+          if (card.tipoCarta === 'trampa') {
+            (card as any).bocaAbajo = true;
+          }
+
+          // Determinar posición según nuevas reglas
+          let position: 'ataque' | 'defensa' = 'ataque';
+          if (card.tipoCarta === 'trampa') {
+            position = 'defensa';
+          } else {
+            if (s.rivalLp < 1500) {
+              position = 'defensa'; // Prioridad protegerse
+            } else if (card.defense > card.attack) {
+              position = 'defensa';
+            } else if (card.attack > card.defense && card.attack > 150) {
+              position = 'ataque';
             }
           }
-          // Si no hay en Vanguardia, buscar en Retaguardia
+
+          // Buscar espacio vacío en Vanguardia primero (si es trampa preferir retaguardia)
+          let placed = false;
+          if (card.tipoCarta !== 'trampa') {
+            for (let i = 0; i < s.player2.vanguard.length; i++) {
+              if (s.player2.vanguard[i] === null) {
+                this.battleService.placeCardOnBoard('player2', 'vanguard', i, card, position);
+                placed = true;
+                await this.delay(800); // Pausa visual por cada invocación
+                break;
+              }
+            }
+          }
+          // Si no hay en Vanguardia o es trampa, buscar en Retaguardia
           if (!placed) {
             for (let i = 0; i < s.player2.rearguard.length; i++) {
               if (s.player2.rearguard[i] === null) {
@@ -106,7 +159,23 @@ export class AiService implements OnDestroy {
           }
           
           if (!placed) {
-            s.player2.hand.push(card); // Tablero lleno
+            s.player2.hand.push(card); // Tablero lleno o sin espacio válido para trampa
+          }
+        }
+      }
+
+      // ── MAIN PHASE: Movimiento Retaguardia -> Vanguardia ────────────────────────
+      let stateMoved = this.battleService.currentState;
+      for (let i = 0; i < stateMoved.player2.rearguard.length; i++) {
+        const card = stateMoved.player2.rearguard[i];
+        if (card && card.tipoCarta === 'pokemon' && !card.hasChangedPosition) {
+          const emptyVanguardIdx = stateMoved.player2.vanguard.findIndex(c => c === null);
+          if (emptyVanguardIdx !== -1) {
+            stateMoved.player2.vanguard[emptyVanguardIdx] = card;
+            stateMoved.player2.rearguard[i] = null;
+            card.hasChangedPosition = true;
+            this.battleService['battleState'].next({ ...stateMoved });
+            await this.delay(600);
           }
         }
       }
@@ -198,6 +267,35 @@ export class AiService implements OnDestroy {
       }
       this.isActing = false;
     }
+  }
+
+  private getHighestAttackPokemon(player: PlayerState): BattleCard | null {
+    let highest: BattleCard | null = null;
+    const cards = [...player.vanguard, ...player.rearguard].filter(c => c !== null) as BattleCard[];
+    for (const c of cards) {
+      if ((!c.tipoCarta || c.tipoCarta === 'pokemon') && (!highest || c.attack > highest.attack)) {
+        highest = c;
+      }
+    }
+    return highest;
+  }
+
+  private getStrongestEnemyPokemon(player: PlayerState): { card: BattleCard, row: 'vanguard'|'rearguard', index: number } | null {
+    let strongest: { card: BattleCard, row: 'vanguard'|'rearguard', index: number } | null = null;
+    
+    for (let i = 0; i < player.vanguard.length; i++) {
+      const c = player.vanguard[i];
+      if (c && (!c.tipoCarta || c.tipoCarta === 'pokemon') && (!strongest || c.attack > strongest.card.attack)) {
+        strongest = { card: c, row: 'vanguard', index: i };
+      }
+    }
+    for (let i = 0; i < player.rearguard.length; i++) {
+      const c = player.rearguard[i];
+      if (c && (!c.tipoCarta || c.tipoCarta === 'pokemon') && (!strongest || c.attack > strongest.card.attack)) {
+        strongest = { card: c, row: 'rearguard', index: i };
+      }
+    }
+    return strongest;
   }
 
   private getMultiplier(atkType: string, defType: string): number {

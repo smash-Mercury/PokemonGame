@@ -11,6 +11,7 @@ import { GameCard } from '../../models/game-card.model';
 })
 export class PokemonCard {
   @Input({ required: true }) card!: GameCard;
+  @Input() player?: string;
 
   rotateX = 0;
   rotateY = 0;
@@ -97,7 +98,14 @@ export class PokemonCard {
   }
 
   get isBocaAbajo(): boolean {
-    return (this.card as any).bocaAbajo ?? false;
+    const isDown = (this.card as any).bocaAbajo ?? false;
+    // Si es trampa seteada y es propia, NO renderizar el reverso
+    if (isDown && this.player === 'p1') return false;
+    return isDown;
+  }
+
+  get isPropiaSeteada(): boolean {
+    return ((this.card as any).bocaAbajo ?? false) && this.player === 'p1';
   }
 
   @HostListener('mousemove', ['$event'])
