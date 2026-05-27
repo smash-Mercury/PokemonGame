@@ -75,16 +75,16 @@ export class BattleService {
     this.battleState.next(cleanState);
   }
 
-  public startGame(playerDeck: GameCard[], enemyDeck: GameCard[]) {
+  public startGame(playerDeck: GameCard[], enemyDeck: GameCard[], skipShuffle = false) {
     // Clonar el estado inicial limpio (vanguardia y retaguardia vacías)
     const p1 = this.createEmptyPlayer('p1', 'Jugador Local');
     const p2 = this.createEmptyPlayer('p2', 'Dummy Rival');
 
-    // Jugador 1: mazo completo barajado, tablero vacío (el jugador invoca manualmente)
-    p1.deck = this.shuffleDeck([...playerDeck]);
+    // Jugador 1: mazo completo, tablero vacío
+    p1.deck = skipShuffle ? [...playerDeck] : this.shuffleDeck([...playerDeck]);
 
-    // Jugador 2 (IA): mazo barajado, roba 5 cartas a mano, tablero vacío al inicio
-    p2.deck = this.shuffleDeck([...enemyDeck]);
+    // Jugador 2: mazo completo
+    p2.deck = skipShuffle ? [...enemyDeck] : this.shuffleDeck([...enemyDeck]);
     this.drawAiInitialHand(p2);
 
     const state: BattleState = {
@@ -109,7 +109,7 @@ export class BattleService {
   }
 
   /** Algoritmo de mezcla de Fisher-Yates */
-  private shuffleDeck(deck: GameCard[]): GameCard[] {
+  public shuffleDeck<T>(deck: T[]): T[] {
     const shuffled = [...deck];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));

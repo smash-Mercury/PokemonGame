@@ -1,0 +1,66 @@
+<div class="lobby-page">
+  <div class="top-bar">
+    <a routerLink="/home" class="btn-secondary" (click)="cancel()">← Volver al Menú</a>
+  </div>
+
+  <div class="header">
+    <h1 class="main-title">MULTIJUGADOR PvP</h1>
+    <p class="subtitle-text">Enfréntate a otros entrenadores en tiempo real</p>
+  </div>
+
+  <div class="content-container">
+    
+    <!-- CARGANDO MAZO -->
+    <div *ngIf="loadingDeck" class="loading-state">
+      <img src="/images/PokeballCarga.png" class="pokeball-loader" alt="Cargando...">
+      <p>Validando tu mazo...</p>
+    </div>
+
+    <!-- SIN MAZO -->
+    <div *ngIf="!loadingDeck && !hasValidDeck" class="error-panel">
+      <h2>Mazo Inválido</h2>
+      <p>{{ errorMessage }}</p>
+      <a routerLink="/deck-builder" class="btn-primary">Armar Mazo Ahora</a>
+    </div>
+
+    <!-- MENÚ PRINCIPAL DEL LOBBY -->
+    <div *ngIf="!loadingDeck && hasValidDeck && state === 'IDLE'" class="actions-panel">
+      <div class="action-box">
+        <h3>Crear Partida</h3>
+        <p>Genera un código e invita a un amigo.</p>
+        <button class="btn-primary" (click)="hostGame()">Crear Sala</button>
+      </div>
+      
+      <div class="action-box">
+        <h3>Unirse a Partida</h3>
+        <p>Ingresa el código que te compartieron.</p>
+        <div class="join-input-group">
+          <input type="text" [(ngModel)]="joinCode" placeholder="ABC12" maxlength="5" class="code-input">
+          <button class="btn-primary" (click)="joinGame()">Unirse</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERROR GENERAL -->
+    <div *ngIf="errorMessage && hasValidDeck && state === 'IDLE'" class="error-text">
+      {{ errorMessage }}
+    </div>
+
+    <!-- HOST ESPERANDO AL RIVAL -->
+    <div *ngIf="state === 'WAITING_FOR_OPPONENT'" class="waiting-panel">
+      <h2>Esperando Rival...</h2>
+      <p>Comparte este código para que se unan a tu sala:</p>
+      <div class="room-code">{{ roomCode }}</div>
+      <img src="/images/PokeballCarga.png" class="pokeball-loader small" alt="Cargando...">
+      <button class="btn-secondary cancel-btn" (click)="cancel()">Cancelar</button>
+    </div>
+
+    <!-- CONECTANDO / INTERCAMBIANDO -->
+    <div *ngIf="state === 'CONNECTING' || state === 'EXCHANGING_DECKS'" class="waiting-panel">
+      <h2>Conectando...</h2>
+      <p>Sincronizando mazos con el oponente.</p>
+      <img src="/images/PokeballCarga.png" class="pokeball-loader small" alt="Cargando...">
+    </div>
+    
+  </div>
+</div>
