@@ -149,10 +149,21 @@ export class Arena implements OnInit, OnDestroy {
       // IA: 20 cartas aleatorias del pool
       const aiIds = this.pickRandom(this.aiPoolIds, 20);
 
+      // GUARDIA: Verificación de arreglos
+      if (!playerIds.length || !aiIds.length) {
+        throw new Error('No hay suficientes cartas para iniciar la batalla.');
+      }
+
+      // Sincronización Estricta de Promesas
       const [playerDeck, enemyDeck] = await Promise.all([
         Promise.all(playerIds.map((id: number) => this.pokeapi.getPokemonCard(id))),
         Promise.all(aiIds.map((id: number) => this.pokeapi.getPokemonCard(id)))
       ]);
+
+      // GUARDIA 2: Verificación de resultados hidratados
+      if (!playerDeck || playerDeck.length === 0 || !enemyDeck || enemyDeck.length === 0) {
+        throw new Error('Error crítico: Las cartas no pudieron resolverse desde la PokeAPI.');
+      }
 
       this.originalPlayerDeck = [...playerDeck];
       this.originalEnemyDeck = [...enemyDeck];
@@ -180,6 +191,7 @@ export class Arena implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.aiService.stopListening();
+    this.battleService.resetGame(); // Limpieza del estado al salir
   }
 
   // ── Sorteo de turno ──────────────────────────────────────────────────────────

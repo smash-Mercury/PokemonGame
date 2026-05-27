@@ -7,13 +7,16 @@ import initSqlJs, { Database } from 'sql.js';
 export class LocalDbService {
   private db!: Database;
   private isInitialized = false;
+  private initPromise: Promise<void> | null = null;
 
   constructor() {}
 
   async initDb() {
     if (this.isInitialized) return;
+    if (this.initPromise) return this.initPromise;
 
-    const SQL = await initSqlJs({
+    this.initPromise = (async () => {
+      const SQL = await initSqlJs({
       locateFile: file => `https://unpkg.com/sql.js@1.14.1/dist/${file}`
     });
 
@@ -25,7 +28,10 @@ export class LocalDbService {
       this.db = new SQL.Database();
       this.createTables();
     }
-    this.isInitialized = true;
+        this.isInitialized = true;
+    })();
+    
+    return this.initPromise;
   }
 
   private createTables() {

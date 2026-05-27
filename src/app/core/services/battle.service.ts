@@ -65,6 +65,16 @@ export class BattleService {
     };
   }
 
+  public resetGame() {
+    // Clonar un estado limpio basado en initialState
+    const cleanState = {
+      ...this.initialState,
+      player1: this.createEmptyPlayer('p1', 'Jugador Local'),
+      player2: this.createEmptyPlayer('p2', 'Dummy Rival')
+    };
+    this.battleState.next(cleanState);
+  }
+
   public startGame(playerDeck: GameCard[], enemyDeck: GameCard[]) {
     // Clonar el estado inicial limpio (vanguardia y retaguardia vacías)
     const p1 = this.createEmptyPlayer('p1', 'Jugador Local');
