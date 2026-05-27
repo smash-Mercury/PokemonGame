@@ -55,6 +55,9 @@ export class Arena implements OnInit, OnDestroy {
   public pendingEnemyReturnSelection = false;
   public pendingHealSelection = false;
 
+  public activeFeedbacks: { id: number, text: string, color: string, targetPlayer: string, targetRow: string, targetIndex: number }[] = [];
+  private feedbackIdCounter = 0;
+
   // IDs del pool de la IA (Gen 1 y 2 + Magias/Trampas, 20 opciones)
   private aiPoolIds = [
     150, 143, 133, 39, 65, 
@@ -83,6 +86,30 @@ export class Arena implements OnInit, OnDestroy {
     this.battleService.state$.subscribe(state => {
       this.state = state;
       this.cdr.detectChanges();
+    });
+
+    this.battleService.damageFeedback$.subscribe(feedback => {
+      let text = '';
+      if (feedback.multiplier > 1) text = `¡Súper Efectivo! (x${feedback.multiplier})`;
+      else if (feedback.multiplier === 0) text = `¡No tiene efecto! (Daño 0)`;
+      else if (feedback.multiplier < 1) text = `Poco Efectivo... (x${feedback.multiplier})`;
+
+      const newFeedback = {
+        id: this.feedbackIdCounter++,
+        text,
+        color: this.getTypeColor(feedback.attackType),
+        targetPlayer: feedback.targetPlayer,
+        targetRow: feedback.targetRow,
+        targetIndex: feedback.targetIndex
+      };
+
+      this.activeFeedbacks.push(newFeedback);
+      this.cdr.detectChanges();
+
+      setTimeout(() => {
+        this.activeFeedbacks = this.activeFeedbacks.filter(fb => fb.id !== newFeedback.id);
+        this.cdr.detectChanges();
+      }, 2000);
     });
 
     try {
@@ -623,5 +650,33 @@ export class Arena implements OnInit, OnDestroy {
   private pickRandom<T>(arr: T[], n: number): T[] {
     const shuffled = [...arr].sort(() => Math.random() - 0.5);
     return shuffled.slice(0, n);
+  }
+
+  getTypeColor(type: string): string {
+    const colors: Record<string, string> = {
+      normal: '#A8A878',
+      fire: '#F08030',
+      water: '#6890F0',
+      grass: '#78C850',
+      electric: '#F8D030',
+      ice: '#98D8D8',
+      fighting: '#C03028',
+      poison: '#A040A0',
+      ground: '#E0C068',
+      flying: '#A890F0',
+      psychic: '#F85888',
+      bug: '#A8B820',
+      rock: '#B8A038',
+      ghost: '#705898',
+      dragon: '#7038F8',
+      dark: '#705848',
+      steel: '#B8B8D0',
+      fairy: '#EE99AC'
+    };
+    return colors[type.toLowerCase()] || '#ffffff';
+  }
+
+  getFeedback(player: string, row: string, index: number) {
+    return this.activeFeedbacks.find(fb => fb.targetPlayer === player && fb.targetRow === row && fb.targetIndex === index);
   }
 }

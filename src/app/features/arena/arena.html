@@ -127,7 +127,7 @@
              *ngFor="let card of state.player2.rearguard; let i = index"
              (click)="selectDefender(i, card, 'rearguard')"
              [class.enemy-targetable]="pendingEnemyReturnSelection && card">
-          <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p2', row:'rearguard', idx:i}"></ng-container>
+          <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'player2', row:'rearguard', idx:i}"></ng-container>
         </div>
       </div>
 
@@ -139,7 +139,7 @@
              (click)="selectDefender(i, card, 'vanguard')"
              [class.targetable]="selectedAttackerIndex !== null && card && card.isAlive"
              [class.enemy-targetable]="pendingEnemyReturnSelection && card">
-          <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p2', row:'vanguard', idx:i}"></ng-container>
+          <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'player2', row:'vanguard', idx:i}"></ng-container>
         </div>
       </div>
     </div>
@@ -236,7 +236,7 @@
              [class.summon-target]="isValidSummonTarget('vanguard', i) || isValidRowMovementTarget('vanguard', i)"
              [style.cursor]="isInvalidSummonTarget('vanguard', i) ? 'not-allowed' : null"
              [style.opacity]="isInvalidSummonTarget('vanguard', i) ? '0.5' : null">
-          <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p1', row:'vanguard', idx:i}"></ng-container>
+          <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'player1', row:'vanguard', idx:i}"></ng-container>
         </div>
       </div>
 
@@ -249,7 +249,7 @@
              (click)="onCardClick('rearguard', i, card)"
              [class.buff-targetable]="(pendingBuffSelection || pendingHealSelection) && card"
              [class.summon-target]="isValidSummonTarget('rearguard', i)">
-          <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p1', row:'rearguard', idx:i}"></ng-container>
+          <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'player1', row:'rearguard', idx:i}"></ng-container>
         </div>
       </div>
     </div>
@@ -291,8 +291,17 @@
       <div class="hp-number" [style.color]="getHpColor(getHpPercentage(card))">
         {{ card.currentHp }}
       </div>
+
       <app-pokemon-card [card]="card" [player]="player"></app-pokemon-card>
     </div>
+    
+    <!-- FEEDBACK FLOTANTE: Movido fuera de card-wrapper para no heredar el transform: scale() -->
+    <div class="damage-feedback-popup" 
+         *ngIf="getFeedback(player, row, idx) as fb"
+         [style.backgroundColor]="fb.color">
+      {{ fb.text }}
+    </div>
+
     <div class="empty-slot" *ngIf="!card">
       <span *ngIf="isValidSummonTarget(row, idx) || isValidRowMovementTarget(row, idx)">✚</span>
     </div>

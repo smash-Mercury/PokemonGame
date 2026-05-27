@@ -32,9 +32,8 @@
     <p>No tienes cartas en tu colección todavía.</p>
   </div>
 
-  <!-- ESTADO 3: Cargado CON cartas -->
   <div *ngIf="!loading && filteredCards.length > 0" class="cards-grid">
-    <app-pokemon-card *ngFor="let card of filteredCards" [card]="card"></app-pokemon-card>
+    <app-pokemon-card *ngFor="let card of filteredCards" [card]="card" [forceFaceUp]="true"></app-pokemon-card>
   </div>
 
   <div *ngIf="!loading && cards.length > 0 && filteredCards.length === 0" class="empty-state">

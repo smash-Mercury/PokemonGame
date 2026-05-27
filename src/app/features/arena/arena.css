@@ -834,6 +834,36 @@
   animation: fadeInOut 2.5s ease-in-out forwards;
 }
 
+/* ══════════════════════════════════════════════════
+   FEEDBACK DE DAÑO ANIMADO
+══════════════════════════════════════════════════ */
+.damage-feedback-popup {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  font-size: 1.1rem;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.3);
+  text-shadow: 1px 1px 2px black;
+  z-index: 9999;
+  pointer-events: none; /* Que no bloquee clicks */
+  white-space: nowrap;
+  animation: popup-float 2.5s ease-out forwards;
+}
+
+@keyframes popup-float {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  75% { opacity: 1; transform: translate(-50%, -120%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -150%) scale(1); }
+}
+
 .magic-message-box {
   background: rgba(0, 255, 200, 0.2);
   border: 2px solid #00ffcc;
