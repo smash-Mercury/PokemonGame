@@ -53,6 +53,7 @@ export class Arena implements OnInit, OnDestroy {
   public pendingRowMovement: { sourceIndex: number, card: BattleCard } | null = null;
   public pendingBuffSelection = false;
   public pendingEnemyReturnSelection = false;
+  public pendingHealSelection = false;
 
   // IDs del pool de la IA (Gen 1 y 2 + Magias/Trampas, 20 opciones)
   private aiPoolIds = [
@@ -238,14 +239,18 @@ export class Arena implements OnInit, OnDestroy {
       return;
     }
 
+    if (card.efectoId === 'pocion_maxima') {
+      this.pendingHealSelection = true;
+      this.activatedMagicMessage = `Selecciona un Pokémon aliado\npara restaurar sus Puntos de Vida`;
+      this.selectedHandIndex = index;
+      return;
+    }
+
     // Descartar de la mano si no es interactiva o ya terminó su interactividad
     this.playerHand = this.playerHand.filter((_, i) => i !== index);
     
     // Efectos Automáticos
-    if (card.efectoId === 'pocion_maxima') {
-      state.playerLp = Math.min(4000, state.playerLp + 1000);
-      this.battleService['battleState'].next({ ...state }); // Forzar actualización de UI si es necesario
-    } else if (card.efectoId === 'investigacion_oak') {
+    if (card.efectoId === 'investigacion_oak') {
       this.drawOneCard();
       setTimeout(() => this.drawOneCard(), 500); // Pequeño delay visual
     }
@@ -268,6 +273,7 @@ export class Arena implements OnInit, OnDestroy {
     
     this.pendingBuffSelection = false;
     this.pendingEnemyReturnSelection = false;
+    this.pendingHealSelection = false;
     this.selectedHandIndex = null;
     
     this.activatedMagicMessage = `¡${card.name.toUpperCase()} ACTIVADA!\nEfecto resuelto.`;
@@ -379,6 +385,7 @@ export class Arena implements OnInit, OnDestroy {
     this.pendingRowMovement = null;
     this.pendingBuffSelection = false;
     this.pendingEnemyReturnSelection = false;
+    this.pendingHealSelection = false;
     this.coinResult = null;
     this.coinResultText = '';
     this.coinFlipping = false;
@@ -401,7 +408,7 @@ export class Arena implements OnInit, OnDestroy {
         this.executeRowMovement(index);
         return;
       }
-      if (!this.pendingBuffSelection && !this.pendingEnemyReturnSelection) {
+      if (!this.pendingBuffSelection && !this.pendingEnemyReturnSelection && !this.pendingHealSelection) {
         this.summonCard(row, index);
       }
       return;
@@ -409,6 +416,14 @@ export class Arena implements OnInit, OnDestroy {
 
     if (this.pendingRowMovement) {
       this.pendingRowMovement = null; // Cancelar movimiento si se hace clic en otra carta
+    }
+
+    if (this.pendingHealSelection) {
+      if (card.tipoCarta === 'pokemon') {
+        card.currentHp = card.hp; // Curar al máximo
+        this.finishInteractiveMagic();
+      }
+      return;
     }
 
     if (this.pendingBuffSelection) {
@@ -458,6 +473,10 @@ export class Arena implements OnInit, OnDestroy {
   isValidRowMovementTarget(row: 'vanguard' | 'rearguard', index: number): boolean {
     if (!this.pendingRowMovement) return false;
     return row === 'vanguard' && this.state?.player1[row][index] === null;
+  }
+
+  isVanguardFull(): boolean {
+    return this.state?.player1.vanguard.every(slot => slot !== null) ?? false;
   }
 
   executeRowMovement(targetIndex: number) {
@@ -593,7 +612,7 @@ export class Arena implements OnInit, OnDestroy {
   /** ¿El slot vacío es un objetivo válido para invocar? */
   isValidSummonTarget(row: 'vanguard' | 'rearguard', index: number): boolean {
     if (this.selectedHandIndex === null) return false;
-    if (this.pendingBuffSelection || this.pendingEnemyReturnSelection) return false;
+    if (this.pendingBuffSelection || this.pendingEnemyReturnSelection || this.pendingHealSelection) return false;
     if (!this.isMainPhase) return false;
     const card = this.playerHand[this.selectedHandIndex];
     if (card.tipoCarta === 'ayuda') return false;

@@ -635,9 +635,9 @@
 }
 
 .hand-card-slot:hover {
-  /* scale(0.42) representa un aumento sutil (~10%) sobre el 0.38 base */
-  transform: scale(0.42) translateY(-30px) !important;
-  z-index: 95 !important;
+  /* Escalar la carta a tamaño completo (o mayor) y subirla para que sea legible */
+  transform: scale(1) translateY(-120px) !important;
+  z-index: 100 !important;
 }
 
 .hand-card-slot.hand-selected {
@@ -679,17 +679,16 @@
   max-width: 400px;
 }
 
-.spinner {
-  width: 50px;
-  height: 50px;
-  border: 5px solid rgba(255, 230, 0, 0.2);
-  border-top-color: #ffe600;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.pokeball-loader {
+  width: 60px;
+  height: 60px;
+  animation: girarPokeball 1.2s linear infinite;
+  margin-bottom: 1rem;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+@keyframes girarPokeball {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 /* ══════════════════════════════════════════════════
@@ -814,8 +813,11 @@
    ESTADO DE CARTA EXHAUSTA (YA ATACÓ)
 ══════════════════════════════════════════════════ */
 .exhausted-card {
+  pointer-events: auto; /* Permite hover/zoom incluso si ya atacó */
+}
+
+.exhausted-card app-pokemon-card {
   filter: grayscale(80%) brightness(0.6) sepia(20%) hue-rotate(-20deg) !important;
-  pointer-events: none; /* Previene que se haga click nuevamente para atacar */
 }
 
 /* ══════════════════════════════════════════════════

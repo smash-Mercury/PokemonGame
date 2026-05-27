@@ -1,6 +1,6 @@
 <!-- SPINNER DE CARGA -->
 <div *ngIf="loading" class="loading-state">
-  <div class="spinner"></div>
+  <img src="/images/PokeballCarga.png" class="pokeball-loader" alt="Cargando...">
   <p>Generando Campo de Batalla...</p>
 </div>
 
@@ -90,9 +90,12 @@
                 (click)="confirmPositionChange('defensa')">🛡️ CAMBIAR A DEFENSA</button>
         
         <button class="btn-primary" 
-                *ngIf="pendingPositionChange.row === 'rearguard' && pendingPositionChange.card.tipoCarta === 'pokemon' && !pendingPositionChange.card.hasChangedPosition"
+                *ngIf="pendingPositionChange.row === 'rearguard' && (!pendingPositionChange.card.tipoCarta || pendingPositionChange.card.tipoCarta === 'pokemon') && !pendingPositionChange.card.hasChangedPosition"
                 style="background-color: var(--color-blue); color: white;"
-                (click)="initiateRowMovement()">⬆️ MOVER AL FRENTE</button>
+                [disabled]="isVanguardFull()"
+                (click)="initiateRowMovement()">
+                {{ isVanguardFull() ? '🚫 VANGUARDIA LLENA' : '⬆️ MOVER AL FRENTE' }}
+        </button>
       </div>
       <button class="btn-cancel" (click)="cancelPositionChange()">Cancelar</button>
     </div>
@@ -229,7 +232,7 @@
              (click)="onCardClick('vanguard', i, card)"
              [class.selected-attacker]="selectedAttackerIndex === i"
              [class.selectable]="state.turnPhase === 'BATTLE_PHASE' && card && card.isAlive && !card.hasAttacked && card.battlePosition === 'ataque'"
-             [class.buff-targetable]="pendingBuffSelection && card"
+             [class.buff-targetable]="(pendingBuffSelection || pendingHealSelection) && card"
              [class.summon-target]="isValidSummonTarget('vanguard', i) || isValidRowMovementTarget('vanguard', i)"
              [style.cursor]="isInvalidSummonTarget('vanguard', i) ? 'not-allowed' : null"
              [style.opacity]="isInvalidSummonTarget('vanguard', i) ? '0.5' : null">
@@ -244,7 +247,7 @@
         <div class="slot"
              *ngFor="let card of state.player1.rearguard; let i = index"
              (click)="onCardClick('rearguard', i, card)"
-             [class.buff-targetable]="pendingBuffSelection && card"
+             [class.buff-targetable]="(pendingBuffSelection || pendingHealSelection) && card"
              [class.summon-target]="isValidSummonTarget('rearguard', i)">
           <ng-container *ngTemplateOutlet="cardTemplate; context:{card: card, player:'p1', row:'rearguard', idx:i}"></ng-container>
         </div>
