@@ -5,6 +5,7 @@ import { SupabaseService } from '../../core/services/supabase';
 import { GameCard } from '../../shared/models/game-card.model';
 import { PokemonCard } from '../../shared/components/pokemon-card/pokemon-card';
 import { Router, RouterLink } from '@angular/router';
+import { AudioService } from '../../core/services/audio.service';
 
 import { FormsModule } from '@angular/forms';
 
@@ -32,6 +33,7 @@ export class DeckBuilder implements OnInit, OnDestroy {
   private supabase = inject(SupabaseService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private audioService = inject(AudioService);
 
   availableCards: GameCard[] = [];
   selectedCards: GameCard[] = [];
@@ -47,14 +49,41 @@ export class DeckBuilder implements OnInit, OnDestroy {
   selectedGeneration = 1; // Default to Gen 1
   currentPage = 1;
   readonly PAGE_SIZE = 50;
-  totalPages = 1;
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredAvailableCards.length / this.PAGE_SIZE));
+  }
 
   activeTab: 'todos' | 'pokemon' | 'ayuda' | 'trampa' = 'todos';
 
+  selectedType = 'all';
+
   get filteredAvailableCards(): GameCard[] {
     const unselected = this.availableCards.filter(c => !this.selectedCards.find(sc => sc.id === c.id));
-    if (this.activeTab === 'todos') return unselected;
-    return unselected.filter(c => (c.tipoCarta || 'pokemon') === this.activeTab);
+    
+    let filtered = unselected;
+    if (this.activeTab !== 'todos') {
+      filtered = filtered.filter(c => (c.tipoCarta || 'pokemon') === this.activeTab);
+    }
+
+    if (this.activeTab === 'pokemon' && this.selectedType !== 'all') {
+      filtered = filtered.filter(c => {
+        const pasaFiltroTipo = c.types?.some((t: string) => t.toLowerCase() === this.selectedType.toLowerCase()) ?? false;
+        return pasaFiltroTipo;
+      });
+    }
+
+    console.log('Filtro aplicado:', this.selectedType, '| Cartas resultantes:', filtered.length);
+    return filtered;
+  }
+
+  onTypeChange() {
+    this.currentPage = 1;
+    this.playSfx();
+  }
+
+  playSfx() {
+    this.audioService.playButtonSfx();
   }
 
   get availableCardsUnselected() {
@@ -90,9 +119,9 @@ export class DeckBuilder implements OnInit, OnDestroy {
       let endId = gen.end;
       
       const totalPokemonInGen = endId - startId + 1;
-      this.totalPages = Math.ceil(totalPokemonInGen / this.PAGE_SIZE);
+      const apiTotalPages = Math.ceil(totalPokemonInGen / this.PAGE_SIZE);
       
-      if (this.currentPage > this.totalPages) {
+      if (this.currentPage > apiTotalPages) {
         this.currentPage = 1;
       }
 
@@ -214,6 +243,12 @@ export class DeckBuilder implements OnInit, OnDestroy {
       this.currentPage--;
       this.loadPool();
     }
+  }
+
+  handleCardClick(card: GameCard) {
+    if (!this.isSelected(card) && this.isDeckFull) return;
+    this.playSfx();
+    this.toggleSelection(card);
   }
 
   toggleSelection(card: GameCard) {

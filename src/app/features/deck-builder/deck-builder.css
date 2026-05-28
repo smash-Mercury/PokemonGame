@@ -24,6 +24,27 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
+.back-btn {
+  background: #ff003c;
+  color: #fff;
+  font-weight: 900;
+  text-transform: uppercase;
+  padding: 0.8rem 1.5rem;
+  border-radius: 0;
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  opacity: 1;
+  text-shadow: 1px 1px 0 #000;
+  transform: skewX(-10deg);
+  transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+  background: #ff3366;
+  transform: skewX(-10deg) translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #000;
+}
+
 .save-btn {
   width: auto;
 }
@@ -34,19 +55,27 @@
 }
 
 .header h1 {
-  font-size: 3rem;
+  font-size: 3.5rem;
   font-weight: 900;
   text-transform: uppercase;
   transform: skew(-5deg);
   color: var(--color-yellow);
-  text-shadow: 4px 4px 0 var(--border-color);
+  text-shadow: 4px 4px 0 #000;
   margin-bottom: 0.5rem;
+  -webkit-text-stroke: 1px #000;
 }
 
 .header p {
-  color: var(--text-main);
-  font-weight: 700;
-  font-size: 1.1rem;
+  background: #000;
+  color: var(--color-yellow, #ffe600);
+  font-weight: 900;
+  font-size: 1.5rem;
+  letter-spacing: 1px;
+  padding: 0.5rem 1.5rem;
+  display: inline-block;
+  transform: skewX(-5deg);
+  border: 2px solid #fff;
+  box-shadow: 4px 4px 0 #ff003c;
 }
 
 .filter-tabs {
@@ -59,27 +88,50 @@
 .filter-tab {
   background: #222;
   color: #fff;
-  border: 2px solid #444;
+  border: none;
   padding: 0.5rem 1.5rem;
-  border-radius: 8px;
-  font-family: 'Outfit', sans-serif;
+  border-radius: 20px;
   font-weight: bold;
-  font-size: 1.1rem;
   cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.filter-tab:hover {
-  background: #333;
-  border-color: #666;
+  transition: all 0.3s ease;
 }
 
 .filter-tab.active {
-  background: var(--color-yellow, #ffe600);
+  background: var(--primary-color);
   color: #000;
-  border-color: #000;
+}
+
+.filter-tab:hover {
+  background: #444;
+}
+
+/* Persona 5 Button Aesthetics */
+.p5-btn {
+  background: #000;
+  color: #fff;
+  border: 3px solid #000;
+  border-radius: 0;
+  padding: 0.8rem 2rem;
+  font-weight: 900;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  transform: skewX(-10deg);
+  box-shadow: 4px 4px 0 #ff003c;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.p5-btn:hover {
+  transform: skewX(-10deg) translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #ff003c;
+}
+
+.p5-btn.active {
+  background: #ff003c;
+  color: #fff;
   box-shadow: 4px 4px 0 #000;
-  transform: translateY(-2px);
+  border-color: #000;
+  text-shadow: 2px 2px 0 #000;
 }
 
 .deck-preview {
@@ -411,4 +463,44 @@
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+}
+
+.filters-container {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  background: rgba(0,0,0,0.7);
+  padding: 1rem;
+  border: 3px solid #ff003c;
+  transform: skewX(-5deg);
+  box-shadow: 4px 4px 0 #000;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transform: skewX(5deg);
+}
+
+.filter-label {
+  color: #ffe600;
+  font-weight: 900;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.filters-container select {
+  background: #222;
+  color: #fff;
+  border: 2px solid #555;
+  padding: 0.3rem 0.5rem;
+  font-weight: bold;
+  border-radius: 0;
+}
+
+.filters-container select:focus {
+  border-color: #ff003c;
+  outline: none;
 }

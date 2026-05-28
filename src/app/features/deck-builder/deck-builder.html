@@ -8,7 +8,7 @@
       <div class="modal-icon">✔</div>
       <h2 class="modal-title">¡Mazo guardado!</h2>
       <p class="modal-body">Tu mazo de <strong>{{ DECK_SIZE }} cartas</strong> fue guardado exitosamente en Supabase.<br>¡Ya puedes entrar a la Arena!</p>
-      <button class="btn-primary modal-btn" (click)="closeSuccessModal()">¡Aceptar!</button>
+      <button class="btn-primary modal-btn" (click)="closeSuccessModal(); playSfx()">¡Aceptar!</button>
     </div>
   </div>
 
@@ -20,36 +20,63 @@
       <div class="modal-icon error-icon">✖</div>
       <h2 class="modal-title error-title">¡Error al guardar!</h2>
       <p class="modal-body">{{ saveError }}</p>
-      <button class="btn-primary modal-btn error-btn" (click)="closeErrorModal()">Cerrar</button>
+      <button class="btn-primary modal-btn error-btn" (click)="closeErrorModal(); playSfx()">Cerrar</button>
     </div>
   </div>
 
   <div class="top-bar">
-    <a routerLink="/home" class="btn-secondary">← Volver</a>
+    <a routerLink="/home" class="btn-secondary back-btn" (click)="playSfx()">← Volver</a>
     <button class="btn-primary save-btn" 
             [disabled]="!isDeckFull || saving"
-            (click)="saveDeck()">
+            (click)="saveDeck(); playSfx()">
       {{ saving ? 'Guardando...' : '💾 Guardar Mazo (' + selectedCards.length + '/' + DECK_SIZE + ')' }}
     </button>
   </div>
 
   <div class="header">
-    <h1>Arma tu Mazo</h1>
-    <p>Selecciona exactamente <strong>{{ DECK_SIZE }} Cartas</strong></p>
+    <h1 class="header-title">Arma tu Mazo</h1>
+    <p class="header-subtitle">Selecciona exactamente <strong>{{ DECK_SIZE }} Cartas</strong></p>
   </div>
 
   <div class="filter-tabs" *ngIf="!loading">
-    <button class="filter-tab" [class.active]="activeTab === 'todos'" (click)="onTabChange('todos')">TODOS</button>
-    <button class="filter-tab" [class.active]="activeTab === 'pokemon'" (click)="onTabChange('pokemon')">POKÉMON</button>
-    <button class="filter-tab" [class.active]="activeTab === 'ayuda'" (click)="onTabChange('ayuda')">AYUDAS</button>
-    <button class="filter-tab" [class.active]="activeTab === 'trampa'" (click)="onTabChange('trampa')">TRAMPAS</button>
+    <button class="filter-tab p5-btn" [class.active]="activeTab === 'todos'" (click)="onTabChange('todos'); playSfx()">TODOS</button>
+    <button class="filter-tab p5-btn" [class.active]="activeTab === 'pokemon'" (click)="onTabChange('pokemon'); playSfx()">POKÉMON</button>
+    <button class="filter-tab p5-btn" [class.active]="activeTab === 'ayuda'" (click)="onTabChange('ayuda'); playSfx()">AYUDAS</button>
+    <button class="filter-tab p5-btn" [class.active]="activeTab === 'trampa'" (click)="onTabChange('trampa'); playSfx()">TRAMPAS</button>
   </div>
 
-  <div class="generation-filter" *ngIf="!loading && (activeTab === 'pokemon' || activeTab === 'todos')">
-    <label for="genSelect">Filtrar por:</label>
-    <select id="genSelect" [(ngModel)]="selectedGeneration" (change)="onGenerationChange()">
-      <option *ngFor="let gen of generations" [ngValue]="gen.id">{{ gen.name }}</option>
-    </select>
+  <div class="filters-container" *ngIf="!loading && activeTab === 'pokemon'">
+    <div class="filter-group">
+      <label for="genSelect" class="filter-label">Generación:</label>
+      <select id="genSelect" [(ngModel)]="selectedGeneration" (change)="onGenerationChange(); playSfx()">
+        <option *ngFor="let gen of generations" [ngValue]="gen.id">{{ gen.name }}</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label for="typeSelect" class="filter-label">Tipo (Elemento):</label>
+      <select id="typeSelect" [(ngModel)]="selectedType" (change)="onTypeChange()">
+        <option value="all">All Types</option>
+        <option value="normal">Normal</option>
+        <option value="fire">Fire</option>
+        <option value="water">Water</option>
+        <option value="grass">Grass</option>
+        <option value="electric">Electric</option>
+        <option value="ice">Ice</option>
+        <option value="fighting">Fighting</option>
+        <option value="poison">Poison</option>
+        <option value="ground">Ground</option>
+        <option value="flying">Flying</option>
+        <option value="psychic">Psychic</option>
+        <option value="bug">Bug</option>
+        <option value="rock">Rock</option>
+        <option value="ghost">Ghost</option>
+        <option value="dragon">Dragon</option>
+        <option value="dark">Dark</option>
+        <option value="steel">Steel</option>
+        <option value="fairy">Fairy</option>
+      </select>
+    </div>
   </div>
 
   <!-- Panel de preview del mazo con 15 slots -->
@@ -58,7 +85,7 @@
     <div class="preview-slots">
       <div class="slot" *ngFor="let card of deckSlots">
         <div class="slot-content" *ngIf="card">
-          <img [src]="card.image" [alt]="card.name" (click)="toggleSelection(card)" title="Clic para quitar">
+          <img [src]="card.image" [alt]="card.name" (click)="toggleSelection(card); playSfx()" title="Clic para quitar">
           <span>{{ card.name | titlecase }}</span>
         </div>
         <div class="slot-empty" *ngIf="!card">
@@ -84,7 +111,7 @@
          *ngFor="let card of filteredAvailableCards"
          [class.selected]="isSelected(card)"
          [class.disabled]="!isSelected(card) && isDeckFull"
-         (click)="(!isSelected(card) && isDeckFull) ? null : toggleSelection(card)">
+         (click)="handleCardClick(card)">
       
       <div class="selection-overlay" *ngIf="isSelected(card)">
         <span class="checkmark">✓</span>
@@ -99,8 +126,8 @@
   </div>
 
   <div class="pagination-controls" *ngIf="!loading && (activeTab === 'pokemon' || activeTab === 'todos')">
-    <button class="btn-secondary" [disabled]="currentPage === 1" (click)="prevPage()">← Anterior</button>
+    <button class="btn-pagination" [disabled]="currentPage === 1" (click)="prevPage(); playSfx()">Anterior</button>
     <span class="page-info">Página {{ currentPage }} de {{ totalPages }}</span>
-    <button class="btn-secondary" [disabled]="currentPage === totalPages" (click)="nextPage()">Siguiente →</button>
+    <button class="btn-pagination" [disabled]="currentPage === totalPages" (click)="nextPage(); playSfx()">Siguiente</button>
   </div>
 </div>
