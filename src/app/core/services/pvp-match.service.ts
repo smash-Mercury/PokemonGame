@@ -43,16 +43,18 @@ export class PvpMatchService {
     
     this._matchState.next('CONNECTING');
     await this.joinChannel(this.currentRoomId, user.id, user.username || user.email);
-    
-    // We send our deck to the host immediately upon joining
-    this.sendDeck(this.myDeckIds);
     this._matchState.next('EXCHANGING_DECKS');
     return true;
   }
 
   private async joinChannel(roomId: string, userId: string, username: string) {
+    if (this.channel && this.currentRoomId === roomId) {
+      return; // Evitar suscripciones duplicadas
+    }
+    
     if (this.channel) {
-      this.supabase.client.removeChannel(this.channel);
+      await this.supabase.client.removeChannel(this.channel);
+      this.channel = null;
     }
 
     this.channel = this.supabase.client.channel(`room_${roomId}`, {
@@ -66,13 +68,19 @@ export class PvpMatchService {
         const state = this.channel?.presenceState();
         if (!state) return;
         
-        const connectedUsers = Object.keys(state).length;
-        console.log('Usuarios en la sala:', connectedUsers);
+        // Flatten state to array of users
+        const users = Object.values(state).flat() as any[];
+        console.log(`Usuarios en la sala: ${users.length}`);
         
-        if (this.isHost && connectedUsers === 2 && this._matchState.value === 'WAITING_FOR_OPPONENT') {
-          // Both users are here. Guest will send their deck. Host waits for it.
-          this._matchState.next('EXCHANGING_DECKS');
-        } else if (this._matchState.value === 'READY' && connectedUsers < 2) {
+        if (users.length === 2) {
+          // Buscar al oponente en el estado de Presence
+          const opponent = users.find(u => u.is_host !== this.isHost);
+          if (opponent && opponent.deckIds) {
+            console.log('Mazo del oponente recuperado de Presence:', opponent.deckIds.length, 'cartas.');
+            this.opponentDeckIds = opponent.deckIds;
+            this._matchState.next('READY');
+          }
+        } else if (this._matchState.value === 'READY' && users.length < 2) {
           // Oponente se desconectó
           this._matchState.next('DISCONNECTED');
         }
@@ -83,40 +91,17 @@ export class PvpMatchService {
           this._matchState.next('DISCONNECTED');
         }
       })
-      .on('broadcast', { event: 'exchange_deck' }, ({ payload }) => {
-        console.log('Mazo recibido del oponente:', payload.deckIds);
-        this.opponentDeckIdsReceived(payload.deckIds);
-      })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
-          await this.channel?.track({ user: username, online_at: new Date().toISOString() });
+          console.log('Suscripción exitosa, haciendo track de estado y mazo...');
+          await this.channel?.track({ 
+            user: username, 
+            is_host: this.isHost, 
+            deckIds: this.myDeckIds,
+            online_at: new Date().toISOString() 
+          });
         }
       });
-  }
-
-  private sendDeck(deckIds: number[]) {
-    if (!this.channel) return;
-    this.channel.send({
-      type: 'broadcast',
-      event: 'exchange_deck',
-      payload: { deckIds }
-    });
-  }
-
-  private opponentDeckIdsReceived(deckIds: number[]) {
-    // Para simplificar el paso de DB a GameCard, 
-    // en Arena se hidratarán los IDs usando la PokeAPI,
-    // o podemos guardar los IDs y que Arena se encargue.
-    // Guardaremos los IDs en el servicio para que PvpArenaComponent los use.
-    this.opponentDeckIds = deckIds;
-    
-    if (this.isHost) {
-      // Host recibe el mazo del guest, y responde con el suyo
-      this.sendDeck(this.myDeckIds);
-    }
-    
-    // Ambos están listos
-    this._matchState.next('READY');
   }
 
   public opponentDeckIds: number[] = [];

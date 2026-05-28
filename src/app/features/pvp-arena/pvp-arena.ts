@@ -139,17 +139,21 @@ export class PvpArena implements OnInit, OnDestroy {
       const playerIds = this.pvpMatch.myDeckIds;
       const enemyIds = this.pvpMatch.opponentDeckIds;
 
+      console.log('2. Obteniendo mazo del jugador...', { playerIds: playerIds.length, enemyIds: enemyIds.length });
+
       // GUARDIA: Verificación de arreglos
       if (!playerIds.length || !enemyIds.length) {
-        throw new Error('Faltan datos de los mazos para iniciar la batalla.');
+        throw new Error(`Faltan datos de los mazos para iniciar la batalla. Player: ${playerIds.length}, Enemy: ${enemyIds.length}`);
       }
 
+      console.log('3. Resolviendo cartas desde PokeAPI...');
       // Sincronización Estricta de Promesas
       const [playerDeck, enemyDeck] = await Promise.all([
         Promise.all(playerIds.map((id: number) => this.pokeapi.getPokemonCard(id))),
         Promise.all(enemyIds.map((id: number) => this.pokeapi.getPokemonCard(id)))
       ]);
 
+      console.log('4. Cartas resueltas correctamente.');
       // GUARDIA 2: Verificación de resultados hidratados
       if (!playerDeck || playerDeck.length === 0 || !enemyDeck || enemyDeck.length === 0) {
         throw new Error('Error crítico: Las cartas no pudieron resolverse desde la PokeAPI.');
@@ -159,6 +163,7 @@ export class PvpArena implements OnInit, OnDestroy {
       this.originalEnemyDeck = [...enemyDeck];
 
       if (this.pvpMatch.isHost) {
+        console.log('5. Soy el Host. Barajando mazos y transmitiendo SYNC_DECKS...');
         // Host baraja los mazos y los transmite al Guest
         const shuffledPlayer1 = this.battleService.shuffleDeck([...playerDeck]);
         const shuffledPlayer2 = this.battleService.shuffleDeck([...enemyDeck]);
@@ -170,9 +175,10 @@ export class PvpArena implements OnInit, OnDestroy {
             player2Deck: shuffledPlayer2 
           });
           this.initGame(shuffledPlayer1, shuffledPlayer2);
-        }, 1000);
+        }, 1500);
 
       } else {
+        console.log('5. Soy el Guest. Esperando SYNC_DECKS del Host...');
         // Guest se queda esperando el broadcast SYNC_DECKS
         this.loading = true;
         this.loadError = 'Esperando al Host para iniciar la partida...';
@@ -182,9 +188,17 @@ export class PvpArena implements OnInit, OnDestroy {
       console.error('Error crítico durante la inicialización de la Arena:', e);
       this.loadError = 'Ocurrió un error inesperado. Intenta de nuevo.';
     } finally {
-      this.loading = false;
+      if (this.pvpMatch.isHost || this.loadError === 'Ocurrió un error inesperado. Intenta de nuevo.') {
+        // Host quita la carga al entrar a initGame
+        // Guest NO quita la carga aquí, la quita cuando recibe SYNC_DECKS (en initGame)
+        if (this.pvpMatch.isHost) {
+          // El timeout de initGame lo manejará
+        } else {
+          this.loading = false;
+        }
+      }
       this.cdr.detectChanges();
-      console.log('6. Carga finalizada. loading = false.');
+      console.log('6. Setup bloque try finalizado.');
     }
   }
 
