@@ -91,12 +91,6 @@ export class PvpArena implements OnInit, OnDestroy {
       this.pvpMatch.channel.on('broadcast', { event: 'game_action' }, ({ payload }) => {
         this.handleRemoteAction(payload);
       });
-      this.pvpMatch.channel.on('broadcast', { event: 'SYNC_DECKS' }, ({ payload }) => {
-        if (!this.pvpMatch.isHost) {
-          console.log('Recibidos mazos barajados del host.');
-          this.initGame(payload.player2Deck, payload.player1Deck);
-        }
-      });
     }
 
     this.pvpMatch.matchState$.subscribe(matchState => {
@@ -164,17 +158,19 @@ export class PvpArena implements OnInit, OnDestroy {
 
       if (this.pvpMatch.isHost) {
         console.log('5. Soy el Host. Barajando mazos y transmitiendo SYNC_DECKS...');
-        // Host baraja los mazos y los transmite al Guest
         const shuffledPlayer1 = this.battleService.shuffleDeck([...playerDeck]);
         const shuffledPlayer2 = this.battleService.shuffleDeck([...enemyDeck]);
         
-        // Retrasamos un poco el broadcast para asegurarnos que el guest esté escuchando
+        // El Host decide el primer turno antes de iniciar
+        const hostGoesFirst = Math.random() < 0.5;
+        
         setTimeout(() => {
           this.broadcastAction('SYNC_DECKS', { 
             player1Deck: shuffledPlayer1, 
-            player2Deck: shuffledPlayer2 
+            player2Deck: shuffledPlayer2,
+            hostGoesFirst: hostGoesFirst
           });
-          this.initGame(shuffledPlayer1, shuffledPlayer2);
+          this.initGame(shuffledPlayer1, shuffledPlayer2, hostGoesFirst);
         }, 1500);
 
       } else {
@@ -202,16 +198,29 @@ export class PvpArena implements OnInit, OnDestroy {
     }
   }
 
-  private initGame(myDeck: GameCard[], enemyDeck: GameCard[]) {
+  private initGame(myDeck: GameCard[], enemyDeck: GameCard[], hostGoesFirst?: boolean) {
     this.battleService.startGame(myDeck, enemyDeck, true); // skipShuffle = true
     this.drawInitialHand(5);
+    
+    // 1. Apagamos el estado de carga
     this.loading = false;
     this.loadError = null;
     
-    if (this.pvpMatch.isHost) {
-      this.showCoinFlip = true;
+    // 2. Disparar Sorteo Inicial
+    if (this.pvpMatch.channel) {
+      if (this.pvpMatch.isHost) {
+        // Para el Host, si es true, él es el "player"
+        this.startCoinFlip(hostGoesFirst ? 'player' : 'ai');
+      } else {
+        // Para el Guest, si el Host va primero (true), el Guest ve al host como 'ai' (player2)
+        this.startCoinFlip(hostGoesFirst ? 'ai' : 'player');
+      }
+    } else {
+      // Modo PvE Local
+      this.startCoinFlip();
     }
     
+    // 3. Forzamos el repintado
     this.cdr.detectChanges();
   }
 
@@ -239,6 +248,14 @@ export class PvpArena implements OnInit, OnDestroy {
 
     switch (action) {
       case 'SYNC_DECKS':
+        if (!this.pvpMatch.isHost) {
+          console.log('Recibidos mazos barajados del host (Guest mode).', data);
+          // 1. El Guest inicializa con los mazos invertidos (el 2 es suyo, el 1 es del host)
+          // Y pasamos la bandera del CoinFlip (hostGoesFirst)
+          this.initGame(data.player2Deck, data.player1Deck, data.hostGoesFirst);
+          
+          // El turno se setea dentro de startCoinFlip tras la animación
+        }
         break;
       case 'NEXT_PHASE':
         this.battleService.nextPhase();
@@ -326,13 +343,26 @@ export class PvpArena implements OnInit, OnDestroy {
 
   // ── Sorteo de turno ──────────────────────────────────────────────────────────
 
-  startCoinFlip() {
+  startCoinFlip(precomputedResult?: 'player' | 'ai') {
+    this.showCoinFlip = true;
     this.coinFlipping = true;
     this.coinResult = null;
+    this.cdr.detectChanges();
+
+    // Bloquear ambos hasta que se decida
+    const state = this.battleService.currentState;
+    state.currentTurn = 'player2'; 
+    this.battleService['battleState'].next({ ...state });
 
     // Animación de moneda (2.5 segundos)
     setTimeout(() => {
-      const playerGoesFirst = Math.random() < 0.5;
+      let playerGoesFirst = Math.random() < 0.5;
+      
+      // Si estamos en PvP, usamos el resultado precomputado del Host
+      if (precomputedResult) {
+        playerGoesFirst = precomputedResult === 'player';
+      }
+      
       this.coinResult = playerGoesFirst ? 'player' : 'ai';
       this.coinResultText = playerGoesFirst ? '¡TÚ EMPIEZAS!' : 'RIVAL EMPIEZA';
       this.coinFlipping = false;
@@ -341,10 +371,9 @@ export class PvpArena implements OnInit, OnDestroy {
       // Cerrar modal 2 segundos después de mostrar el resultado
       setTimeout(() => {
         this.showCoinFlip = false;
-        if (!playerGoesFirst) {
-          // Es turno del oponente (player2 desde mi perspectiva)
-          this.battleService.setFirstTurn('player2');
-        }
+        
+        // Seteamos el turno correcto
+        this.battleService.setFirstTurn(playerGoesFirst ? 'player1' : 'player2');
         this.cdr.detectChanges();
       }, 2000);
     }, 2500);

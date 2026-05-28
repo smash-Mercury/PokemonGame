@@ -21,6 +21,8 @@ export class PvpMatchService {
   
   public opponentDeck: GameCard[] = [];
   public myDeckIds: number[] = []; // IDs from DB
+  
+  private disconnectTimeout: any;
 
   constructor() {}
 
@@ -73,6 +75,13 @@ export class PvpMatchService {
         console.log(`Usuarios en la sala: ${users.length}`);
         
         if (users.length === 2) {
+          // Cancelamos cualquier cuenta regresiva de desconexión fantasma
+          if (this.disconnectTimeout) {
+            console.log('Reconexión exitosa detectada. Cancelando timeout de desconexión.');
+            clearTimeout(this.disconnectTimeout);
+            this.disconnectTimeout = null;
+          }
+          
           // Buscar al oponente en el estado de Presence
           const opponent = users.find(u => u.is_host !== this.isHost);
           if (opponent && opponent.deckIds) {
@@ -81,14 +90,14 @@ export class PvpMatchService {
             this._matchState.next('READY');
           }
         } else if (this._matchState.value === 'READY' && users.length < 2) {
-          // Oponente se desconectó
-          this._matchState.next('DISCONNECTED');
+          // Oponente se desconectó (micro-corte)
+          this.triggerDisconnectTimeout();
         }
       })
       .on('presence', { event: 'leave' }, ({ key, leftPresences }) => {
         console.log('Usuario desconectado:', key);
         if (this._matchState.value === 'READY') {
-          this._matchState.next('DISCONNECTED');
+          this.triggerDisconnectTimeout();
         }
       })
       .subscribe(async (status) => {
@@ -102,6 +111,17 @@ export class PvpMatchService {
           });
         }
       });
+  }
+
+  private triggerDisconnectTimeout() {
+    if (!this.disconnectTimeout && this._matchState.value === 'READY') {
+      console.warn('⚠️ Posible micro-corte. Esperando 10 segundos antes de declarar victoria...');
+      this.disconnectTimeout = setTimeout(() => {
+        console.error('❌ Tiempo de espera agotado. El rival se desconectó definitivamente.');
+        this._matchState.next('DISCONNECTED');
+        this.disconnectTimeout = null;
+      }, 10000);
+    }
   }
 
   public opponentDeckIds: number[] = [];
@@ -139,6 +159,11 @@ export class PvpMatchService {
   }
 
   public leaveRoom() {
+    if (this.disconnectTimeout) {
+      clearTimeout(this.disconnectTimeout);
+      this.disconnectTimeout = null;
+    }
+    
     if (this.channel) {
       this.supabase.client.removeChannel(this.channel);
       this.channel = null;
