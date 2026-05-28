@@ -63,6 +63,11 @@ export class SupabaseService {
     return data;
   }
 
+  async resetPasswordForEmail(email: string) {
+    const { error } = await this.supabase.auth.resetPasswordForEmail(email);
+    if (error) throw error;
+  }
+
   async signOut() {
     const { error } = await this.supabase.auth.signOut();
     if (error) throw error;

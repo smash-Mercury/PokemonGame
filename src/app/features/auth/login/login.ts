@@ -25,12 +25,14 @@ export class Login {
 
   loading = false;
   errorMessage = '';
+  successMessage = '';
 
   async onSubmit() {
     if (this.loginForm.invalid) return;
 
     this.loading = true;
     this.errorMessage = '';
+    this.successMessage = '';
     const { email, password } = this.loginForm.value;
 
     try {
@@ -39,6 +41,27 @@ export class Login {
       this.router.navigate(['/home']);
     } catch (error: any) {
       this.errorMessage = error.message || 'Error al iniciar sesión';
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  async resetPassword() {
+    const email = this.loginForm.get('email')?.value;
+    if (!email) {
+      this.errorMessage = 'Por favor, ingresa tu correo electrónico arriba para enviarte el enlace.';
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    try {
+      await this.supabaseService.resetPasswordForEmail(email);
+      this.successMessage = '¡Enlace de recuperación enviado! Revisa tu bandeja de entrada.';
+    } catch (error: any) {
+      this.errorMessage = error.message || 'Error al solicitar el restablecimiento de contraseña.';
     } finally {
       this.loading = false;
     }

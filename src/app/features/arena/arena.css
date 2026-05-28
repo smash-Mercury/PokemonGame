@@ -669,6 +669,16 @@
   gap: 1rem;
 }
 
+.loading-state p {
+  color: #ffe600;
+  font-size: 1.5rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(255, 230, 0, 0.5);
+  text-align: center;
+}
+
 .error-icon { font-size: 4rem; }
 
 .error-title {
