@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { BattleService } from '../../core/services/battle.service';
@@ -22,6 +22,7 @@ export class PvpArena implements OnInit, OnDestroy {
   private pvpMatch   = inject(PvpMatchService);
   private router     = inject(Router);
   private cdr        = inject(ChangeDetectorRef);
+  private ngZone     = inject(NgZone);
 
   // ── Estado de carga ─────────────────────────────────────────────────────────
   public state!: BattleState;
@@ -165,12 +166,37 @@ export class PvpArena implements OnInit, OnDestroy {
         const hostGoesFirst = Math.random() < 0.5;
         
         setTimeout(() => {
-          this.broadcastAction('SYNC_DECKS', { 
-            player1Deck: shuffledPlayer1, 
-            player2Deck: shuffledPlayer2,
-            hostGoesFirst: hostGoesFirst
+          this.ngZone.run(() => {
+            try {
+              console.log('5.1. Host: Transmitiendo SYNC_DECKS...', { hostGoesFirst });
+              this.broadcastAction('SYNC_DECKS', { 
+                player1Deck: shuffledPlayer1, 
+                player2Deck: shuffledPlayer2,
+                hostGoesFirst: hostGoesFirst
+              });
+              
+              console.log('5.2. Host: Ejecutando lógica local...');
+              // 1. Iniciar el estado del tablero
+              this.battleService.startGame(shuffledPlayer1, shuffledPlayer2, true);
+              
+              // 2. Robar cartas
+              this.drawInitialHand(5);
+              
+              // 3. Apagar carga
+              this.loading = false;
+              this.loadError = null;
+              
+              // 4. Iniciar moneda local
+              this.startCoinFlip(hostGoesFirst ? 'player' : 'ai');
+              
+              this.cdr.detectChanges();
+            } catch (err) {
+              console.error('Host: Fallo crítico al iniciar el juego local:', err);
+              this.loadError = 'Error al iniciar la partida.';
+              this.loading = false;
+              this.cdr.detectChanges();
+            }
           });
-          this.initGame(shuffledPlayer1, shuffledPlayer2, hostGoesFirst);
         }, 1500);
 
       } else {
@@ -249,15 +275,35 @@ export class PvpArena implements OnInit, OnDestroy {
     switch (action) {
       case 'SYNC_DECKS':
         if (!this.pvpMatch.isHost) {
-          console.log('Recibidos mazos barajados del host (Guest mode).', data);
-          // 1. El Guest inicializa con los mazos invertidos (el 2 es suyo, el 1 es del host)
-          // Y pasamos la bandera del CoinFlip (hostGoesFirst)
-          this.initGame(data.player2Deck, data.player1Deck, data.hostGoesFirst);
-          
-          // El turno se setea dentro de startCoinFlip tras la animación
-          this.loading = false;
-          this.loadError = null;
-          this.cdr.detectChanges();
+          this.ngZone.run(() => {
+            try {
+              console.log('Guest: Recibidos mazos barajados del host.', data);
+              
+              // 1. Iniciar tablero con mazos invertidos
+              this.battleService.startGame(data.player2Deck, data.player1Deck, true);
+              
+              // 2. Robar 5 cartas iniciales
+              console.log('Guest: Repartiendo cartas...');
+              this.drawInitialHand(5);
+              
+              // 3. Apagar pantalla de carga
+              console.log('Guest: Apagando estado de carga...');
+              this.loading = false;
+              this.loadError = null;
+              
+              // 4. Forzar turno e iniciar animación
+              const startsFirst = data.hostGoesFirst ? 'ai' : 'player';
+              console.log('Guest: Iniciando animación de moneda. Resultado forzado:', startsFirst);
+              this.startCoinFlip(startsFirst);
+              
+              this.cdr.detectChanges();
+            } catch (err) {
+              console.error('Guest: Fallo crítico procesando SYNC_DECKS:', err);
+              this.loadError = 'Error sincronizando la partida con el Host.';
+              this.loading = false;
+              this.cdr.detectChanges();
+            }
+          });
         }
         break;
       case 'NEXT_PHASE':
