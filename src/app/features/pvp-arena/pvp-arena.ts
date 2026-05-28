@@ -58,6 +58,11 @@ export class PvpArena implements OnInit, OnDestroy {
   public activeFeedbacks: { id: number, text: string, color: string, targetPlayer: string, targetRow: string, targetIndex: number }[] = [];
   private feedbackIdCounter = 0;
 
+  // ── Estado de Revancha (Rematch) ──────────────────────────────────────────────
+  public esperandoRevancha = false;
+  public peticionRevanchaRecibida = false;
+  public revanchaRechazadaMsg: string | null = null;
+
   // ── Getters ──────────────────────────────────────────────────────────────────
 
   get isAiTurn(): boolean {
@@ -383,6 +388,28 @@ export class PvpArena implements OnInit, OnDestroy {
         setTimeout(() => { this.activatedMagicMessage = null; this.cdr.detectChanges(); }, 2000);
         this.cdr.detectChanges();
         break;
+      case 'REMATCH_REQUEST':
+        this.ngZone.run(() => {
+          this.peticionRevanchaRecibida = true;
+          this.cdr.detectChanges();
+        });
+        break;
+      case 'REMATCH_ACCEPTED':
+        this.ngZone.run(() => {
+          this.resetMatch();
+        });
+        break;
+      case 'REMATCH_DECLINED':
+        this.ngZone.run(() => {
+          this.esperandoRevancha = false;
+          this.revanchaRechazadaMsg = 'El rival ha rechazado la revancha.';
+          this.cdr.detectChanges();
+          
+          setTimeout(() => {
+            this.handleRegresarMenu();
+          }, 3000);
+        });
+        break;
       case 'OPPONENT_SURRENDER':
         this.state.isGameOver = true;
         this.state.winner = 'player1';
@@ -604,6 +631,71 @@ export class PvpArena implements OnInit, OnDestroy {
     }, 400);
   }
 
+  handleVolverAJugar() {
+    this.esperandoRevancha = true;
+    this.broadcastAction('REMATCH_REQUEST');
+  }
+
+  aceptarRevancha() {
+    this.peticionRevanchaRecibida = false;
+    this.broadcastAction('REMATCH_ACCEPTED');
+    this.resetMatch();
+  }
+
+  rechazarRevancha() {
+    this.peticionRevanchaRecibida = false;
+    this.broadcastAction('REMATCH_DECLINED');
+    this.handleRegresarMenu();
+  }
+
+  resetMatch() {
+    // 1. Limpiar estado de UI y modal
+    this.state.isGameOver = false; 
+    this.esperandoRevancha = false;
+    this.peticionRevanchaRecibida = false;
+    this.revanchaRechazadaMsg = null;
+    
+    this.playerHand = [];
+    this.selectedHandIndex = null;
+    this.selectedAttackerIndex = null;
+    this.pendingSummon = null;
+    this.pendingPositionChange = null;
+    this.pendingRowMovement = null;
+    this.pendingBuffSelection = false;
+    this.pendingEnemyReturnSelection = false;
+    this.pendingHealSelection = false;
+    this.coinResult = null;
+    this.coinResultText = '';
+    this.coinFlipping = false;
+
+    // 2. Si es Host, generamos nuevos mazos y transmitimos SYNC_DECKS
+    // Si es Guest, simplemente mostramos loading y esperamos SYNC_DECKS
+    if (this.pvpMatch.isHost) {
+      this.loading = true;
+      const shuffledPlayer1 = this.battleService.shuffleDeck([...this.originalPlayerDeck]);
+      const shuffledPlayer2 = this.battleService.shuffleDeck([...this.originalEnemyDeck]);
+      const hostGoesFirst = Math.random() < 0.5;
+      
+      setTimeout(() => {
+        this.broadcastAction('SYNC_DECKS', { 
+          player1Deck: shuffledPlayer1, 
+          player2Deck: shuffledPlayer2,
+          hostGoesFirst: hostGoesFirst
+        });
+        
+        this.battleService.startGame(shuffledPlayer1, shuffledPlayer2, true);
+        this.drawInitialHand(5);
+        this.loading = false;
+        this.startCoinFlip(hostGoesFirst ? 'player' : 'ai');
+        this.cdr.detectChanges();
+      }, 1000);
+    } else {
+      this.loading = true;
+      this.loadError = 'Preparando la revancha...';
+    }
+    this.cdr.detectChanges();
+  }
+
   // ── Controles de Fase ────────────────────────────────────────────────────────
 
   nextPhase() {
@@ -620,35 +712,6 @@ export class PvpArena implements OnInit, OnDestroy {
 
   handleRegresarMenu() {
     this.router.navigate(['/home']);
-  }
-
-  handleVolverAJugar() {
-    // 1. Ocultar modal e iniciar reinicio
-    this.state.isGameOver = false; // Solo visual antes de reiniciar
-    
-    // 2. Restaurar y mezclar vía startGame, limpia tablero y cementerios y LP
-    this.battleService.startGame([...this.originalPlayerDeck], [...this.originalEnemyDeck]);
-    
-    // 3. Limpiar estado de UI
-    this.playerHand = [];
-    this.selectedHandIndex = null;
-    this.selectedAttackerIndex = null;
-    this.pendingSummon = null;
-    this.pendingPositionChange = null;
-    this.pendingRowMovement = null;
-    this.pendingBuffSelection = false;
-    this.pendingEnemyReturnSelection = false;
-    this.pendingHealSelection = false;
-    this.coinResult = null;
-    this.coinResultText = '';
-    this.coinFlipping = false;
-
-    // 4. Repartir 5 cartas
-    this.drawInitialHand(5);
-
-    // 5. Lanzar modal de moneda nuevamente
-    this.showCoinFlip = true;
-    this.cdr.detectChanges();
   }
 
   // ── Acciones sobre cartas en el tablero ──────────────────────────────────────

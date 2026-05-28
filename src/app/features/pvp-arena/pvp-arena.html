@@ -62,8 +62,29 @@
       <h1 [class.won]="state.winner === 'player1'" [class.lost]="state.winner === 'player2'">
         {{ state.winner === 'player1' ? '¡HAS GANADO!' : '¡HAS PERDIDO!' }}
       </h1>
-      <button (click)="handleVolverAJugar()" class="btn-primary">Volver a jugar</button>
-      <button (click)="handleRegresarMenu()" class="btn-secondary">Regresar al Menú Principal</button>
+      
+      <!-- Mensaje de Rechazo -->
+      <div *ngIf="revanchaRechazadaMsg" class="rematch-declined">
+        {{ revanchaRechazadaMsg }}
+      </div>
+
+      <!-- Petición de Revancha Recibida -->
+      <ng-container *ngIf="peticionRevanchaRecibida; else defaultGameOverBtns">
+        <p class="rematch-prompt">El oponente pide la revancha</p>
+        <button (click)="aceptarRevancha()" class="btn-primary">Aceptar</button>
+        <button (click)="rechazarRevancha()" class="btn-secondary">Rechazar</button>
+      </ng-container>
+
+      <!-- Botones default o Mensaje de espera -->
+      <ng-template #defaultGameOverBtns>
+        <ng-container *ngIf="esperandoRevancha; else showBtns">
+          <p class="rematch-waiting">Esperando respuesta del rival...</p>
+        </ng-container>
+        <ng-template #showBtns>
+          <button (click)="handleVolverAJugar()" class="btn-primary" *ngIf="!revanchaRechazadaMsg">Volver a jugar</button>
+          <button (click)="handleRegresarMenu()" class="btn-secondary">Regresar al Menú Principal</button>
+        </ng-template>
+      </ng-template>
     </div>
   </div>
 
