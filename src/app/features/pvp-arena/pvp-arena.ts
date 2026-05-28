@@ -211,6 +211,8 @@ export class PvpArena implements OnInit, OnDestroy {
     if (this.pvpMatch.isHost) {
       this.showCoinFlip = true;
     }
+    
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {
