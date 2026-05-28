@@ -42,24 +42,39 @@
 
 .setting-item {
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem;
+  padding: 1.25rem;
   background: var(--bg-input);
   border-radius: 12px;
   border: 1px solid var(--border-color);
+  width: 100%;
+}
+
+.setting-info {
+  flex: 1;
+  padding-right: 1.5rem;
+  text-align: left;
 }
 
 .setting-info h3 {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   color: var(--text-main);
   margin-bottom: 0.25rem;
 }
 
 .setting-info p {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
-  max-width: 80%;
+  line-height: 1.4;
+}
+
+.setting-action {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
 }
 
 /* Switch Styles */

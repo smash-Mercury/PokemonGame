@@ -8,13 +8,13 @@
 
   <!-- MENÚ DE NAVEGACIÓN CENTRAL -->
   <div class="menu-container">
-    <a routerLink="/deck-builder" class="menu-btn btn-cyan">ARMAR MAZO</a>
-    <a routerLink="/coleccion" class="menu-btn btn-magenta">COLECCIÓN</a>
-    <a routerLink="/arena" class="menu-btn btn-yellow">BATALLA PRUEBA</a>
+    <a routerLink="/deck-builder" class="menu-btn btn-cyan" (click)="playSfx()">ARMAR MAZO</a>
+    <a routerLink="/coleccion" class="menu-btn btn-magenta" (click)="playSfx()">COLECCIÓN</a>
+    <a routerLink="/arena" class="menu-btn btn-yellow" (click)="playSfx()">BATALLA PRUEBA</a>
     <!-- Ruta PVP planeada para Etapa 6 -->
-    <a routerLink="/pvp-lobby" class="menu-btn btn-green">BATALLA PVP</a>
+    <a routerLink="/pvp-lobby" class="menu-btn btn-green" (click)="playSfx()">BATALLA PVP</a>
   </div>
 
   <!-- BOTÓN DE AJUSTES EN ESQUINA -->
-  <a routerLink="/settings" class="settings-btn">⚙️ AJUSTES</a>
+  <a routerLink="/settings" class="settings-btn" (click)="playSfx()">⚙️ AJUSTES</a>
 </div>

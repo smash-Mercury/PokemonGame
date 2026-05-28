@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { AudioService } from '../../core/services/audio.service';
 
 @Component({
   selector: 'app-collection',
@@ -9,4 +10,10 @@ import { RouterLink } from '@angular/router';
   templateUrl: './collection.html',
   styleUrl: './collection.css'
 })
-export class Collection {}
+export class Collection {
+  private audioService = inject(AudioService);
+
+  playSfx() {
+    this.audioService.playButtonSfx();
+  }
+}

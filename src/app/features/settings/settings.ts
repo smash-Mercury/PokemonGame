@@ -23,4 +23,9 @@ export class Settings {
     const vol = parseFloat(event.target.value);
     this.audioService.setVolume(vol);
   }
+
+  onSfxVolumeChange(event: any) {
+    const vol = parseFloat(event.target.value);
+    this.audioService.setSfxVolume(vol);
+  }
 }

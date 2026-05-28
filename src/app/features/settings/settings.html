@@ -19,6 +19,8 @@
             <span class="slider round"></span>
           </label>
         </div>
+      </div>
+      
       <div class="setting-item">
         <div class="setting-info">
           <h3>Volumen de Música</h3>
@@ -30,6 +32,20 @@
                  min="0" max="1" step="0.05" 
                  [value]="audioService.getVolume()" 
                  (input)="onVolumeChange($event)">
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <h3>Volumen de Sonido</h3>
+          <p>Ajusta el nivel de los efectos de sonido de la interfaz.</p>
+        </div>
+        <div class="setting-action">
+          <input type="range" 
+                 class="volume-slider" 
+                 min="0" max="1" step="0.05" 
+                 [value]="audioService.getSfxVolume()" 
+                 (input)="onSfxVolumeChange($event)">
         </div>
       </div>
     </div>

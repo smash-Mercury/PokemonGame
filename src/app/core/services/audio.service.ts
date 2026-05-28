@@ -8,15 +8,20 @@ import { filter } from 'rxjs/operators';
 })
 export class AudioService {
   private bgm: HTMLAudioElement | null = null;
+  private buttonSfx: HTMLAudioElement | null = null;
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
-  private currentVolume = 0.4; // Valor por defecto
+  private currentVolume = 0.4; // Volumen de música
+  private currentSfxVolume = 0.6; // Volumen de SFX
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
       this.bgm = new Audio('/sounds/Button_Smash.mp3');
       this.bgm.loop = true;
       this.bgm.volume = this.currentVolume;
+
+      this.buttonSfx = new Audio('/sounds/buttonInter.mp3');
+      this.buttonSfx.load();
 
       // Escuchar cambios de ruta para apagar la música en batallas
       this.router.events.pipe(
@@ -44,6 +49,16 @@ export class AudioService {
     }
   }
 
+  public playButtonSfx() {
+    if (this.buttonSfx) {
+      this.buttonSfx.currentTime = 0;
+      this.buttonSfx.volume = this.currentSfxVolume;
+      this.buttonSfx.play().catch(error => {
+        console.error('Error al reproducir audio (buttonInter.mp3):', error);
+      });
+    }
+  }
+
   public setVolume(volume: number) {
     if (volume >= 0 && volume <= 1) {
       this.currentVolume = volume;
@@ -54,6 +69,19 @@ export class AudioService {
   }
 
   public getVolume(): number {
-    return this.bgm ? this.bgm.volume : this.currentVolume;
+    return this.currentVolume;
+  }
+
+  public setSfxVolume(volume: number) {
+    if (volume >= 0 && volume <= 1) {
+      this.currentSfxVolume = volume;
+      if (this.buttonSfx) {
+        this.buttonSfx.volume = volume;
+      }
+    }
+  }
+
+  public getSfxVolume(): number {
+    return this.currentSfxVolume;
   }
 }
