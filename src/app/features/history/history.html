@@ -1,0 +1,44 @@
+<div class="history-page">
+  <a routerLink="/home" class="back-btn p5-btn" (click)="playSfx()">◀ VOLVER AL MENÚ</a>
+
+  <div class="header">
+    <h1 class="header-title">HISTORIAL</h1>
+    <p class="header-subtitle">Tus combates pasados</p>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Cargando historial...</p>
+  </div>
+
+  <div class="error-state" *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && !error && historial.length === 0">
+    <p>Aún no has jugado ninguna partida.</p>
+  </div>
+
+  <div class="history-list" *ngIf="!loading && !error && historial.length > 0">
+    <div class="history-item" *ngFor="let partida of historial" [ngClass]="getResultadoClass(partida.resultado)">
+      
+      <div class="item-header">
+        <span class="tipo-badge" [class.pvp]="partida.tipo_partida === 'PvP'">
+          {{ partida.tipo_partida }}
+        </span>
+        <h2 class="oponente">VS {{ partida.oponente || 'Oponente' }}</h2>
+        <span class="resultado-badge">{{ partida.resultado }}</span>
+      </div>
+
+      <div class="cartas-usadas" *ngIf="partida.cartas_utilizadas && partida.cartas_utilizadas.length > 0">
+        <h3>Cartas Utilizadas</h3>
+        <div class="cartas-grid">
+          <div class="mini-card" *ngFor="let carta of partida.cartas_utilizadas">
+            <img [src]="carta.image" [alt]="carta.name" [title]="carta.name">
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>

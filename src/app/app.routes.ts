@@ -12,6 +12,7 @@ export const routes: Routes = [
   { path: 'arena-pvp', loadComponent: () => import('./features/pvp-arena/pvp-arena').then(m => m.PvpArena), canActivate: [authGuard] },
   { path: 'pvp-lobby', loadComponent: () => import('./features/pvp-lobby/pvp-lobby').then(m => m.PvpLobby), canActivate: [authGuard] },
   { path: 'coleccion', loadComponent: () => import('./features/my-collection/my-collection').then(m => m.MyCollection), canActivate: [authGuard] },
+  { path: 'historial', loadComponent: () => import('./features/history/history').then(m => m.MatchHistoryComponent), canActivate: [authGuard] },
 
   { path: '**', redirectTo: '/login' }
 ];
