@@ -1,228 +1,370 @@
+/* ════════════════════════════════════
+   CONTENEDOR GLOBAL
+════════════════════════════════════ */
 .main-menu-page {
   position: relative;
-  min-height: calc(100vh - 80px); /* Restando un poco por márgenes/nav si existieran */
+  width: 100vw;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  padding: 2rem;
+  align-items: center;
   overflow: hidden;
+  font-family: 'Outfit', sans-serif;
 }
 
 /* ════════════════════════════════════
-   TÍTULO PRINCIPAL
+   CABECERA (Logos P5)
 ════════════════════════════════════ */
-.title-container {
-  text-align: center;
-  margin-bottom: 4rem;
-  transform: skewX(-10deg) rotate(-2deg);
-}
-
-.main-title {
-  font-family: 'Black Han Sans', 'Outfit', sans-serif;
-  font-size: 5rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  color: #fff;
-  background-color: var(--accent-red, #ff004d);
-  padding: 0.5rem 2rem;
-  border: 4px solid #000;
-  box-shadow: 8px 8px 0 #000;
-  margin: 0;
-  display: inline-block;
-  line-height: 1;
-}
-
-.sub-title {
-  font-family: 'Black Han Sans', 'Outfit', sans-serif;
-  font-size: 2.5rem;
-  font-weight: 900;
-  color: #000;
-  background-color: #ffe600;
-  padding: 0.2rem 1.5rem;
-  border: 4px solid #000;
-  display: inline-block;
-  margin-top: -10px; /* Solapa ligeramente con el título principal */
-  margin-left: 40px;
-  box-shadow: 6px 6px 0 #000;
-}
-
-/* ════════════════════════════════════
-   MENÚ DE NAVEGACIÓN
-════════════════════════════════════ */
-.menu-container {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: repeat(4, auto);
-  gap: 20px;
-  width: 100%;
-  max-width: 600px; /* aumentado para dar espacio al botón vertical */
+.header-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 40px;
   z-index: 10;
 }
 
-.menu-btn {
-  width: 100%;
-  text-align: center;
-  font-family: 'Black Han Sans', 'Outfit', sans-serif;
-  font-size: 2.2rem;
+.logo-wrapper {
+  background: #000;
+  padding: 8px;
+  clip-path: polygon(5% 0%, 100% 0%, 95% 100%, 0% 100%);
+  transform: rotate(-3deg);
+}
+
+.logo-inner {
+  background: #ff003c;
+  padding: 10px 30px;
+  clip-path: polygon(5% 0%, 100% 0%, 95% 100%, 0% 100%);
+}
+
+.main-title {
+  margin: 0;
+  color: #fff;
+  font-size: 3.5rem;
   font-weight: 900;
   text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.home-wrapper {
+  background: #000;
+  padding: 6px;
+  clip-path: polygon(0% 10%, 100% 0%, 90% 90%, 10% 100%);
+  transform: rotate(2deg);
+}
+
+.home-inner {
+  background: #ffe600;
+  padding: 8px 20px;
+  clip-path: polygon(0% 10%, 100% 0%, 90% 90%, 10% 100%);
+}
+
+.sub-title {
+  margin: 0;
   color: #000;
-  text-decoration: none;
-  padding: 1rem 2rem;
-  border: 4px solid #000;
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 1);
-  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  cursor: pointer;
-  position: relative;
-  /* Formas irregulares por defecto (serán sobreescritas por cada botón) */
-  transform: skewX(-5deg);
-}
-
-/* Hover Effect Crítico */
-.menu-btn:hover {
-  transform: skewX(-5deg) scale(1.08);
-  color: #fff;
-  text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; /* Borde negro al texto blanco */
-  box-shadow: 12px 12px 0 rgba(0, 0, 0, 1);
-  z-index: 20;
-}
-
-.menu-btn:active {
-  transform: skewX(-5deg) scale(0.98);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 1);
-}
-
-/* --- Colores y Formas Individuales (skew en lugar de clip-path) --- */
-
-.btn-cyan {
-  background-color: #00e5ff;
-  transform: skewX(-8deg);
-}
-.btn-cyan:hover {
-  background-color: #000;
-  color: #00e5ff;
-  border-color: #00e5ff;
-  box-shadow: 12px 12px 0 #00e5ff;
-  transform: skewX(-8deg) scale(1.06);
-}
-
-.btn-magenta {
-  background-color: #ff00ff;
-  transform: skewX(6deg);
-}
-.btn-magenta:hover {
-  background-color: #000;
-  color: #ff00ff;
-  border-color: #ff00ff;
-  box-shadow: -10px 10px 0 #ff00ff;
-  transform: skewX(6deg) scale(1.06);
-}
-
-.btn-yellow {
-  background-color: #ffe600;
-  transform: skewX(-10deg);
-}
-.btn-yellow:hover {
-  background-color: #000;
-  color: #ffe600;
-  border-color: #ffe600;
-  box-shadow: 12px 12px 0 #ffe600;
-  transform: skewX(-10deg) scale(1.06);
-}
-
-.btn-green {
-  background-color: #00ff7f;
-  transform: skewX(4deg);
-}
-.btn-green:hover {
-  background-color: #000;
-  color: #00ff7f;
-  border-color: #00ff7f;
-  box-shadow: 10px 10px 0 #00ff7f;
-  transform: skewX(4deg) scale(1.06);
+  font-size: 2rem;
+  font-weight: 900;
+  text-transform: uppercase;
 }
 
 /* ════════════════════════════════════
-   BOTÓN HISTORIAL (Integrado)
+   LAYOUT PRINCIPAL
 ════════════════════════════════════ */
-.btn-red {
-  background-color: #ff003c;
-  transform: skewX(-7deg);
-}
-.btn-red:hover {
-  background-color: #000;
-  color: #ff003c;
-  border-color: #ff003c;
-  box-shadow: 10px 10px 0 #ff003c;
-  transform: skewX(-7deg) scale(1.06);
+.menu-layout {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  z-index: 10;
 }
 
-/* Hacer que el botón historial destaque y sea vertical compartiendo contenedor */
-.btn-historial {
-  grid-row: 1 / -1;
+/* ════════════════════════════════════
+   BOTÓN HISTORIAL (Izquierda)
+════════════════════════════════════ */
+.history-wrapper {
+  background: #000;
+  padding: 10px;
+  /* Polígono irregular para el marco negro */
+  clip-path: polygon(15% 0, 100% 10%, 90% 100%, 0 85%);
+  transition: transform 0.2s ease;
+}
+
+.btn-history-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #900020; /* Rojo oscuro */
+  color: #000;
+  font-size: 3rem;
+  font-weight: 900;
+  text-decoration: none;
+  text-transform: uppercase;
+  padding: 30px 20px;
+  /* Forma interna coincidente */
+  clip-path: polygon(15% 0, 100% 10%, 90% 100%, 0 85%);
   writing-mode: vertical-rl;
-  transform: rotate(180deg) skewX(7deg);
+  transform: rotate(180deg);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.history-wrapper:hover {
+  transform: scale(1.05) rotate(-2deg);
+}
+.history-wrapper:hover .btn-history-inner {
+  background: #ff003c;
+  color: #fff;
+}
+
+/* ════════════════════════════════════
+   BOTONES DE ACCIÓN (Derecha)
+════════════════════════════════════ */
+.action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.action-wrapper {
+  background: #000;
+  padding: 8px;
+  transition: transform 0.2s ease;
+}
+
+/* Rotaciones alternas para el caos P5 */
+.wrapper-cyan { transform: rotate(-2deg); }
+.wrapper-magenta { transform: rotate(1deg); }
+.wrapper-yellow { transform: rotate(-1deg); }
+.wrapper-green { transform: rotate(2deg); }
+
+.action-btn {
+  display: block;
+  text-align: center;
   font-size: 2.2rem;
-  padding: 2rem 1.5rem;
-  margin: 0;
+  font-weight: 900;
+  color: #000;
+  text-decoration: none;
+  text-transform: uppercase;
+  padding: 15px 40px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Hover Global para los botones de acción */
+.action-wrapper:hover {
+  transform: scale(1.08) rotate(0deg);
+}
+.action-wrapper:hover .action-btn {
+  color: #fff;
+  text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+}
+
+/* Formas y Colores Individuales */
+.wrapper-cyan { clip-path: polygon(0 5%, 100% 0, 95% 95%, 5% 100%); }
+.btn-cyan {
+  background: #00e5ff;
+  clip-path: polygon(0 5%, 100% 0, 95% 95%, 5% 100%);
+}
+
+.wrapper-magenta { clip-path: polygon(5% 0, 100% 5%, 98% 100%, 0 95%); }
+.btn-magenta {
+  background: #ff00ea;
+  clip-path: polygon(5% 0, 100% 5%, 98% 100%, 0 95%);
+}
+
+.wrapper-yellow { clip-path: polygon(0 0, 95% 5%, 100% 100%, 5% 95%); }
+.btn-yellow {
+  background: #ffe600;
+  clip-path: polygon(0 0, 95% 5%, 100% 100%, 5% 95%);
+}
+
+.wrapper-green { clip-path: polygon(2% 2%, 98% 0, 100% 98%, 0 100%); }
+.btn-green {
+  background: #00ff7f;
+  clip-path: polygon(2% 2%, 98% 0, 100% 98%, 0 100%);
+}
+
+
+/* ════════════════════════════════════
+   BOTONES COMPLEMENTARIOS (Ajustes y Ayuda)
+════════════════════════════════════ */
+.bottom-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  margin-top: 30px;
+  z-index: 10;
+}
+
+.complementary-wrapper {
+  background: #000;
+  padding: 6px;
+  transition: transform 0.2s ease;
+}
+
+.wrapper-settings {
+  clip-path: polygon(0 0, 100% 5%, 95% 100%, 5% 95%);
+  transform: rotate(-1deg);
+}
+
+.wrapper-help {
+  clip-path: polygon(5% 0, 100% 0%, 95% 95%, 0% 100%);
+  transform: rotate(2deg);
+}
+
+.btn-settings {
+  background: #333;
+  color: #fff;
+  clip-path: polygon(0 0, 100% 5%, 95% 100%, 5% 95%);
+  padding: 10px 25px;
+  font-size: 1.5rem;
+}
+
+.btn-help {
+  background: #ff5500;
+  color: #000;
+  clip-path: polygon(5% 0, 100% 0%, 95% 95%, 0% 100%);
+  padding: 10px 25px;
+  font-size: 1.5rem;
+}
+
+.complementary-wrapper:hover {
+  transform: scale(1.08) rotate(0deg);
+}
+.complementary-wrapper:hover .action-btn {
+  color: #ffe600;
+}
+
+/* ════════════════════════════════════
+   PARTÍCULAS FLOTANTES (PokeAPI)
+════════════════════════════════════ */
+.particles-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden; /* Evitar scrollbars */
+  pointer-events: none; /* Crucial para no bloquear clics */
+  z-index: 0; /* Capa más baja visible, por encima del background global pero debajo de la UI */
+}
+
+.floating-pokemon {
+  position: absolute;
+  top: -300px; /* Inician arriba de la pantalla (fuera de vista) */
+  width: 250px; /* Tamaño mucho más masivo */
+  height: 250px;
+  image-rendering: pixelated; /* Mantiene el pixel art nítido al agrandarlo */
+  opacity: 0;
+  filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.6)); /* Sombra más pronunciada por el tamaño */
+  animation-name: floatDown; /* Animación invertida */
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes floatDown {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(50vh) rotate(-15deg) scale(1.4);
+    opacity: 0.9;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    /* Caen hasta el fondo (más allá de la pantalla) */
+    transform: translateY(120vh) rotate(15deg) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ════════════════════════════════════
+   MODAL DE AYUDA (P5 Style)
+════════════════════════════════════ */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.btn-historial:hover {
-  transform: rotate(180deg) skewX(7deg) scale(1.06);
+.modal-wrapper {
+  background-color: #ff003c;
+  padding: 8px;
+  clip-path: polygon(2% 0, 100% 3%, 98% 100%, 0 97%);
+  transform: rotate(-1deg);
+  width: 90%;
+  max-width: 600px;
 }
 
-
-/* ════════════════════════════════════
-   AJUSTES (Botón Esquina)
-════════════════════════════════════ */
-.settings-btn {
-  position: absolute;
-  bottom: 2rem;
-  right: 2rem;
-  font-family: 'Outfit', sans-serif;
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: #fff;
+.modal-inner {
   background-color: #111;
-  border: 3px solid #fff;
-  padding: 0.5rem 1.2rem;
-  text-decoration: none;
-  transform: skew(-10deg);
-  box-shadow: 4px 4px 0 #fff;
-  transition: all 0.2s;
+  padding: 30px;
+  clip-path: polygon(2% 0, 100% 3%, 98% 100%, 0 97%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.settings-btn:hover {
-  background-color: #fff;
-  color: #000;
-  box-shadow: 6px 6px 0 #000;
-  transform: skew(-10deg) translateY(-3px);
+.modal-title {
+  color: #ffe600;
+  font-size: 3rem;
+  font-family: 'Black Han Sans', 'Outfit', sans-serif;
+  margin-top: 0;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  transform: skewX(-5deg);
+  text-shadow: 2px 2px 0 #ff003c;
 }
 
-.audio-btn {
-  position: absolute;
-  top: 2rem;
-  right: 2rem;
-  font-family: 'Outfit', sans-serif;
+.modal-content {
+  color: #fff;
   font-size: 1.2rem;
-  font-weight: 800;
-  color: #000;
-  background-color: #fff;
-  border: 3px solid #000;
-  padding: 0.5rem 1.2rem;
-  cursor: pointer;
-  transform: skew(-10deg);
-  box-shadow: 4px 4px 0 #000;
-  transition: all 0.2s;
+  line-height: 1.6;
+  margin-bottom: 30px;
+  width: 100%;
 }
 
-.audio-btn:hover {
+.modal-content ul {
+  list-style-type: square;
+  padding-left: 20px;
+}
+
+.modal-content li {
+  margin-bottom: 10px;
+}
+
+.modal-close-btn {
   background-color: #ffe600;
-  box-shadow: 6px 6px 0 #000;
-  transform: skew(-10deg) translateY(-3px);
+  color: #000;
+  font-size: 1.8rem;
+  font-weight: 900;
+  font-family: 'Outfit', sans-serif;
+  border: none;
+  padding: 10px 40px;
+  cursor: pointer;
+  clip-path: polygon(5% 0, 100% 5%, 95% 100%, 0 95%);
+  transform: skewX(-5deg);
+  transition: all 0.2s ease;
 }
 
+.modal-close-btn:hover {
+  background-color: #ff003c;
+  color: #fff;
+  transform: skewX(-5deg) scale(1.05);
+}

@@ -1,22 +1,77 @@
 <div class="main-menu-page">
+  <!-- PARTICULAS DE FONDO (PokeAPI) -->
+  <div class="particles-container">
+    <img *ngFor="let p of floatingPokemon" [src]="p.url" class="floating-pokemon" 
+         [style.left]="p.left" 
+         [style.animationDuration]="p.animationDuration" 
+         [style.animationDelay]="p.delay" />
+  </div>
   
-  <!-- TÍTULO PRINCIPAL (Estilo Persona 5) -->
-  <div class="title-container">
-    <h1 class="main-title">POKÉDUEL</h1>
-    <h2 class="sub-title">HOME</h2>
+  <!-- CABECERA: Logo y Home -->
+  <div class="header-container">
+    <div class="logo-wrapper">
+      <div class="logo-inner">
+        <h1 class="main-title">POKÉDUEL</h1>
+      </div>
+    </div>
+    <div class="home-wrapper">
+      <div class="home-inner">
+        <h2 class="sub-title">HOME</h2>
+      </div>
+    </div>
   </div>
 
-  <!-- MENÚ DE NAVEGACIÓN CENTRAL -->
-  <div class="menu-container">
-    <a routerLink="/deck-builder" class="menu-btn btn-cyan" (click)="playSfx()">ARMAR MAZO</a>
-    <a routerLink="/coleccion" class="menu-btn btn-magenta" (click)="playSfx()">COLECCIÓN</a>
-    <a routerLink="/arena" class="menu-btn btn-yellow" (click)="playSfx()">BATALLA PRUEBA</a>
-    <!-- Ruta PVP planeada para Etapa 6 -->
-    <a routerLink="/pvp-lobby" class="menu-btn btn-green" (click)="playSfx()">BATALLA PVP</a>
-    <!-- NUEVO BOTÓN HISTORIAL -->
-    <a routerLink="/historial" class="menu-btn btn-red btn-historial" (click)="playSfx()">HISTORIAL</a>
+  <!-- CONTENEDOR PRINCIPAL: Flex Row -->
+  <div class="menu-layout">
+    
+    <!-- BLOQUE IZQUIERDO: Historial -->
+    <div class="history-wrapper">
+      <a routerLink="/historial" class="btn-history-inner" (click)="playSfx()">HISTORIAL</a>
+    </div>
+
+    <!-- BLOQUE DERECHO: Botones de Acción (Stack) -->
+    <div class="action-stack">
+      <div class="action-wrapper wrapper-cyan">
+        <a routerLink="/deck-builder" class="action-btn btn-cyan" (click)="playSfx()">ARMAR MAZO</a>
+      </div>
+      <div class="action-wrapper wrapper-magenta">
+        <a routerLink="/coleccion" class="action-btn btn-magenta" (click)="playSfx()">COLECCIÓN</a>
+      </div>
+      <div class="action-wrapper wrapper-yellow">
+        <a routerLink="/arena" class="action-btn btn-yellow" (click)="playSfx()">BATALLA PRUEBA</a>
+      </div>
+      <div class="action-wrapper wrapper-green">
+        <a routerLink="/pvp-lobby" class="action-btn btn-green" (click)="playSfx()">BATALLA PVP</a>
+      </div>
+    </div>
   </div>
 
-  <!-- BOTÓN DE AJUSTES EN ESQUINA -->
-  <a routerLink="/settings" class="settings-btn" (click)="playSfx()">⚙️ AJUSTES</a>
+  <!-- BOTONES COMPLEMENTARIOS (Ajustes y Ayuda) -->
+  <div class="bottom-actions">
+    <div class="complementary-wrapper wrapper-settings">
+      <a routerLink="/settings" class="action-btn btn-settings" (click)="playSfx()">⚙️ AJUSTES</a>
+    </div>
+    <div class="complementary-wrapper wrapper-help">
+      <a class="action-btn btn-help" (click)="openHelpModal()">❓ AYUDA</a>
+    </div>
+  </div>
+
+  <!-- MODAL DE AYUDA (Reglas) -->
+  <div class="modal-backdrop" *ngIf="isHelpModalOpen" (click)="closeHelpModal()">
+    <div class="modal-wrapper" (click)="$event.stopPropagation()">
+      <div class="modal-inner">
+        <h2 class="modal-title">REGLAS DEL JUEGO</h2>
+        <div class="modal-content">
+          <ul>
+            <li><strong>Armado de Mazo:</strong> Selecciona tus 20 mejores cartas. Mezcla Pokémon, Ayudas y Trampas para crear la estrategia perfecta.</li>
+            <li><strong>Combate:</strong> Cada turno puedes jugar un Pokémon o una carta de soporte. Piensa bien tus movimientos.</li>
+            <li><strong>Debilidades y Resistencias:</strong> Usa los elementos a tu favor. ¡El agua apaga el fuego!</li>
+            <li><strong>Victoria:</strong> Derrota a todos los Pokémon de tu oponente para ganar la partida.</li>
+          </ul>
+        </div>
+        <button class="modal-close-btn" (click)="closeHelpModal()">CERRAR</button>
+      </div>
+    </div>
+  </div>
+
 </div>
