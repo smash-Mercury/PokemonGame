@@ -944,6 +944,7 @@ export class PvpArena implements OnInit, OnDestroy {
     if (this.pendingBuffSelection || this.pendingEnemyReturnSelection || this.pendingHealSelection) return false;
     if (!this.isMainPhase) return false;
     const card = this.playerHand[this.selectedHandIndex];
+    if (!card) return false;
     if (card.tipoCarta === 'ayuda') return false;
     if (card.tipoCarta === 'trampa' && row !== 'rearguard') return false;
     return this.state?.player1[row][index] === null;
