@@ -282,7 +282,7 @@
            [style.--card-index]="i"
            [style.--total-cards]="playerHand.length"
            [ngStyle]="getHandCardStyle(i, playerHand.length)">
-        <app-pokemon-card [card]="card"></app-pokemon-card>
+        <app-pokemon-card [card]="card" [isHandCard]="true"></app-pokemon-card>
       </div>
     </div>
   </div>

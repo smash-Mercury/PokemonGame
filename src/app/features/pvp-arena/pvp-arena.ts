@@ -255,6 +255,9 @@ export class PvpArena implements OnInit, OnDestroy {
           this.initGame(data.player2Deck, data.player1Deck, data.hostGoesFirst);
           
           // El turno se setea dentro de startCoinFlip tras la animación
+          this.loading = false;
+          this.loadError = null;
+          this.cdr.detectChanges();
         }
         break;
       case 'NEXT_PHASE':
@@ -284,7 +287,9 @@ export class PvpArena implements OnInit, OnDestroy {
         break;
       case 'HEAL_CARD':
         const hc = this.state.player2[data.row as 'vanguard' | 'rearguard'][data.index];
-        if (hc) hc.currentHp = hc.hp;
+        if (hc) {
+          hc.currentHp = Math.min((hc.currentHp ?? 0) + 400, hc.hp);
+        }
         if (this.state.player2.hand.length > 0) this.state.player2.hand.pop();
         this.cdr.detectChanges();
         break;
@@ -621,10 +626,16 @@ export class PvpArena implements OnInit, OnDestroy {
     }
 
     if (this.pendingHealSelection) {
-      if (card.tipoCarta === 'pokemon') {
-        card.currentHp = card.hp; // Curar al máximo
+      if (card.hp !== undefined) {
+        // Curar exactamente 400 HP respetando el máximo original
+        card.currentHp = Math.min((card.currentHp ?? 0) + 400, card.hp); 
+        
+        // Destrabar la UI (limpia pendingHealSelection y oculta la selección)
         this.finishInteractiveMagic();
+        
+        // Emitir Evento a Supabase para el rival
         this.broadcastAction('HEAL_CARD', { row, index });
+        this.cdr.detectChanges();
       }
       return;
     }

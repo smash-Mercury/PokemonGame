@@ -75,16 +75,20 @@ export class AiService implements OnDestroy {
         for (const card of handCards) {
           if (card.tipoCarta === 'ayuda') {
             if (card.efectoId === 'pocion_maxima' && s.rivalLp < 3000) {
-              s.rivalLp += 1000;
-              if (s.rivalLp > 4000) s.rivalLp = 4000;
+              setTimeout(() => {
+                s.rivalLp += 1000;
+                if (s.rivalLp > 4000) s.rivalLp = 4000;
+              }, 0);
               s.player2.graveyard.push(card);
               console.log('IA usa Poción Máxima');
               await this.delay(800);
             } else if (card.efectoId === 'ataque_x') {
               const target = this.getHighestAttackPokemon(s.player2);
               if (target) {
-                target.attack += 300;
-                target.temporaryAttackBuff += 300;
+                setTimeout(() => {
+                  target.attack += 300;
+                  target.temporaryAttackBuff += 300;
+                }, 0);
                 s.player2.graveyard.push(card);
                 console.log('IA usa Ataque X');
                 await this.delay(800);

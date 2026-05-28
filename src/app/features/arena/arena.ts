@@ -458,18 +458,27 @@ export class Arena implements OnInit, OnDestroy {
     }
 
     if (this.pendingHealSelection) {
-      if (card.tipoCarta === 'pokemon') {
-        card.currentHp = card.hp; // Curar al máximo
-        this.finishInteractiveMagic();
+      if (card.hp !== undefined) {
+        try {
+          card.currentHp = Math.min((card.currentHp ?? 0) + 400, card.hp);
+        } finally {
+          this.finishInteractiveMagic();
+          this.cdr.detectChanges();
+        }
       }
       return;
     }
 
     if (this.pendingBuffSelection) {
-      // Aplicar Ataque X
-      card.attack += 300;
-      card.temporaryAttackBuff += 300;
-      this.finishInteractiveMagic();
+      if (card.attack !== undefined) {
+        try {
+          card.attack += 300;
+          card.temporaryAttackBuff += 300;
+        } finally {
+          this.finishInteractiveMagic();
+          this.cdr.detectChanges();
+        }
+      }
       return;
     }
 
@@ -644,7 +653,8 @@ export class Arena implements OnInit, OnDestroy {
   isInvalidSummonTarget(row: 'vanguard' | 'rearguard', index: number): boolean {
     if (this.selectedHandIndex === null) return false;
     const card = this.playerHand[this.selectedHandIndex];
-    if (card && card.tipoCarta === 'trampa' && row === 'vanguard') return true;
+    if (!card) return false;
+    if (card.tipoCarta === 'trampa' && row === 'vanguard') return true;
     return false;
   }
 
@@ -654,6 +664,7 @@ export class Arena implements OnInit, OnDestroy {
     if (this.pendingBuffSelection || this.pendingEnemyReturnSelection || this.pendingHealSelection) return false;
     if (!this.isMainPhase) return false;
     const card = this.playerHand[this.selectedHandIndex];
+    if (!card) return false; // Prevención de TypeError
     if (card.tipoCarta === 'ayuda') return false;
     if (card.tipoCarta === 'trampa' && row !== 'rearguard') return false;
     return this.state?.player1[row][index] === null;
