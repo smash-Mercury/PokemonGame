@@ -161,7 +161,7 @@
 
     <!-- LP del Jugador (izquierda) -->
     <div class="lp-panel lp-player" [class.lp-danger]="state.playerLp <= 1000" [class.lp-critical]="state.playerLp <= 500">
-      <span class="lp-label">PLAYER LP</span>
+      <span class="lp-label">{{ playerName }} LP</span>
       <span class="lp-value">{{ state.playerLp }}</span>
     </div>
 
@@ -198,7 +198,7 @@
 
     <!-- LP del Rival (derecha) -->
     <div class="lp-panel lp-rival" [class.lp-danger]="state.rivalLp <= 1000" [class.lp-critical]="state.rivalLp <= 500">
-      <span class="lp-label">RIVAL LP</span>
+      <span class="lp-label">{{ rivalName }} LP</span>
       <span class="lp-value">{{ state.rivalLp }}</span>
     </div>
 

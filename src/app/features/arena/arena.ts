@@ -58,6 +58,10 @@ export class Arena implements OnInit, OnDestroy {
   public activeFeedbacks: { id: number, text: string, color: string, targetPlayer: string, targetRow: string, targetIndex: number }[] = [];
   private feedbackIdCounter = 0;
 
+  // ── Nombres de Jugadores ────────────────────────────────────────────────────
+  public playerName: string = 'Jugador';
+  public rivalName: string = 'Rival';
+
   // IDs del pool de la IA (Gen 1 y 2 + Magias/Trampas, 20 opciones)
   private aiPoolIds = [
     150, 143, 133, 39, 65, 
@@ -119,6 +123,12 @@ export class Arena implements OnInit, OnDestroy {
         this.loadError = 'Debes iniciar sesión para jugar.';
         return;
       }
+      
+      // Obtener el nombre del jugador (prioriza username, luego email, luego 'Jugador')
+      this.playerName = session.user.user_metadata?.['username'] || session.user.email?.split('@')[0] || 'Jugador';
+      
+      // Asignar nombre del rival (En PvE siempre será la IA)
+      this.rivalName = 'IARival';
 
       console.log('3. Obteniendo mazo del jugador desde Supabase...');
       const { data: mazoData, error: mazoError } = await this.supabase.client
