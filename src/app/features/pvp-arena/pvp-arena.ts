@@ -63,6 +63,11 @@ export class PvpArena implements OnInit, OnDestroy {
   public activeFeedbacks: { id: number, text: string, color: string, targetPlayer: string, targetRow: string, targetIndex: number }[] = [];
   private feedbackIdCounter = 0;
 
+  // ── Nombres de Jugadores y Modal ─────────────────────────────────────────────
+  public playerName: string = 'Jugador';
+  public rivalName: string = 'Rival';
+  public isSurrenderModalOpen = false;
+
   // ── Estado de Revancha (Rematch) ──────────────────────────────────────────────
   public esperandoRevancha = false;
   public peticionRevanchaRecibida = false;
@@ -144,7 +149,14 @@ export class PvpArena implements OnInit, OnDestroy {
         return;
       }
 
-      console.log('2. Obteniendo mazo del jugador...');
+      console.log('2. Obteniendo sesión del jugador para nombres...');
+      const { data: { session } } = await this.supabase.client.auth.getSession();
+      if (session) {
+        this.playerName = session.user.user_metadata?.['username'] || session.user.email?.split('@')[0] || 'Jugador';
+      }
+      this.rivalName = this.pvpMatch.opponentUsername || 'Oponente';
+
+      console.log('2.1. Obteniendo mazo del jugador...', { playerIds: this.pvpMatch.myDeckIds.length, enemyIds: this.pvpMatch.opponentDeckIds.length });
       const playerIds = this.pvpMatch.myDeckIds;
       const enemyIds = this.pvpMatch.opponentDeckIds;
 
@@ -1016,5 +1028,34 @@ export class PvpArena implements OnInit, OnDestroy {
 
   getFeedback(player: string, row: string, index: number) {
     return this.activeFeedbacks.find(fb => fb.targetPlayer === player && fb.targetRow === row && fb.targetIndex === index);
+  }
+
+  // ── Rendición PvP ────────────────────────────────────────────────────────────────
+  openSurrenderModal() {
+    this.isSurrenderModalOpen = true;
+  }
+
+  cancelSurrender() {
+    this.isSurrenderModalOpen = false;
+  }
+
+  async confirmSurrender() {
+    this.isSurrenderModalOpen = false;
+    const state = this.battleService.currentState;
+    
+    // Setear LP a 0 y forzar derrota
+    state.playerLp = 0;
+    state.isGameOver = true;
+    state.winner = 'player2'; // Gana el rival
+    
+    // Emitir el evento de rendición al oponente
+    this.broadcastAction('OPPONENT_SURRENDER', {});
+    
+    // Actualizar el estado visual local
+    this.battleService['battleState'].next({ ...state });
+    this.cdr.detectChanges();
+
+    // Guardar en el historial
+    await this.saveMatchResult();
   }
 }

@@ -75,16 +75,28 @@
         <button (click)="rechazarRevancha()" class="btn-secondary">Rechazar</button>
       </ng-container>
 
-      <!-- Botones default o Mensaje de espera -->
+      <!-- Botones por Defecto -->
       <ng-template #defaultGameOverBtns>
-        <ng-container *ngIf="esperandoRevancha; else showBtns">
-          <p class="rematch-waiting">Esperando respuesta del rival...</p>
-        </ng-container>
-        <ng-template #showBtns>
-          <button (click)="handleVolverAJugar()" class="btn-primary" *ngIf="!revanchaRechazadaMsg">Volver a jugar</button>
-          <button (click)="handleRegresarMenu()" class="btn-secondary">Regresar al Menú Principal</button>
+        <div *ngIf="!esperandoRevancha; else esperandoRevanchaTpl">
+          <button (click)="handleVolverAJugar()" class="btn-primary">Pedir Revancha</button>
+          <button (click)="handleRegresarMenu()" class="btn-secondary">Salir al Lobby</button>
+        </div>
+        <ng-template #esperandoRevanchaTpl>
+          <p class="rematch-waiting">Esperando respuesta del oponente...</p>
         </ng-template>
       </ng-template>
+    </div>
+  </div>
+
+  <!-- ── SURRENDER MODAL OVERLAY ────────────────────────────────────── -->
+  <div class="surrender-modal-overlay" *ngIf="isSurrenderModalOpen">
+    <div class="surrender-modal">
+      <h2>¿SEGURO QUE QUIERES RENDIRTE?</h2>
+      <p>ESTO CONTARÁ COMO UNA DERROTA.</p>
+      <div class="surrender-btn-group">
+        <button class="btn-confirm-surrender" (click)="confirmSurrender()">SÍ, RENDIRME</button>
+        <button class="btn-cancel-surrender" (click)="cancelSurrender()">VOLVER A LA BATALLA</button>
+      </div>
     </div>
   </div>
 
@@ -184,9 +196,9 @@
   ══════════════════════════════════════════════════════════ -->
   <div class="battle-hud">
 
-    <!-- LP del Jugador (izquierda) -->
+    <!-- LP del Jugador (izquierda/centro) -->
     <div class="lp-panel lp-player" [class.lp-danger]="state.playerLp <= 1000" [class.lp-critical]="state.playerLp <= 500">
-      <span class="lp-label">PLAYER LP</span>
+      <span class="lp-label">{{ playerName }} LP</span>
       <span class="lp-value">{{ state.playerLp }}</span>
     </div>
 
@@ -221,12 +233,21 @@
       </div>
     </div>
 
-    <!-- LP del Rival (derecha) -->
+    <!-- LP del Rival (derecha/centro) -->
     <div class="lp-panel lp-rival" [class.lp-danger]="state.rivalLp <= 1000" [class.lp-critical]="state.rivalLp <= 500">
-      <span class="lp-label">RIVAL LP</span>
+      <span class="lp-label">{{ rivalName }} LP</span>
       <span class="lp-value">{{ state.rivalLp }}</span>
     </div>
 
+  </div>
+
+  <!-- Contenedor derecho para botón de rendirse (Absolute) -->
+  <div class="surrender-container">
+    <button class="btn-surrender action-btn"
+            *ngIf="!state.isGameOver"
+            (click)="openSurrenderModal()">
+      🏳️ RENDIRSE
+    </button>
   </div>
 
   <!-- ══════════════════════════════════════════════════════
