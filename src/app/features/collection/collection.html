@@ -62,12 +62,82 @@
       <div class="modal-inner">
         <h2 class="modal-title">REGLAS DEL JUEGO</h2>
         <div class="modal-content">
-          <ul>
-            <li><strong>Armado de Mazo:</strong> Selecciona tus 20 mejores cartas. Mezcla Pokémon, Ayudas y Trampas para crear la estrategia perfecta.</li>
-            <li><strong>Combate:</strong> Cada turno puedes jugar un Pokémon o una carta de soporte. Piensa bien tus movimientos.</li>
-            <li><strong>Debilidades y Resistencias:</strong> Usa los elementos a tu favor. ¡El agua apaga el fuego!</li>
-            <li><strong>Victoria:</strong> Derrota a todos los Pokémon de tu oponente para ganar la partida.</li>
-          </ul>
+          <div class="help-section">
+            <h3>BÁSICOS</h3>
+            <ul>
+              <li><strong>Armado de Mazo:</strong> Selecciona tus 20 mejores cartas. Mezcla Pokémon, Ayudas y Trampas para crear la estrategia perfecta.</li>
+              <li><strong>Combate:</strong> Cada turno puedes jugar un Pokémon o una carta de soporte. Piensa bien tus movimientos.</li>
+              <li><strong>Debilidades y Resistencias:</strong> Usa los elementos a tu favor. ¡El agua apaga el fuego!</li>
+              <li><strong>Victoria:</strong> Derrota a todos los Pokémon de tu oponente para ganar la partida.</li>
+            </ul>
+          </div>
+
+          <hr class="help-divider">
+
+          <div class="help-section">
+            <h3>MANUAL DE JUEGO: POKÉDUEL</h3>
+            <p>¡Bienvenido a la Arena! A continuación, te explicamos todas las mecánicas y reglas del juego para que puedas dominar el campo de batalla.</p>
+            
+            <h4>1. Preparación y Construcción del Mazo</h4>
+            <p>Antes de entrar a la Arena, deberás preparar tu baraja en la sección de Armar Mazo.</p>
+            <ul>
+              <li><strong>Límites del Mazo:</strong> Tu mazo debe contener exactamente 20 cartas. No podrás guardar ni iniciar una partida si tu mazo tiene menos o más cartas.</li>
+              <li><strong>Catálogo de Pokémon:</strong> Tienes a tu disposición criaturas desde la Generación 1 hasta la Generación 9 (IDs 1-1025). Utiliza los filtros de la interfaz para encontrar a tus favoritos.</li>
+              <li><strong>Cartas de Apoyo:</strong> Además de los Pokémon, puedes (y debes) incluir cartas de Magia (Ayudas) y Trampas para balancear tu estrategia. Las cartas estáticas siempre estarán disponibles en el filtro.</li>
+            </ul>
+
+            <h4>2. Estructura del Tablero (La Arena)</h4>
+            <p>El campo de batalla está dividido en dos zonas principales para ti y tu rival:</p>
+            <ul>
+              <li><strong>Fila de Vanguardia:</strong> Es tu línea frontal (4 espacios). Solo los Pokémon en la Vanguardia pueden declarar ataques o bloquear los ataques directos del enemigo.</li>
+              <li><strong>Fila de Retaguardia:</strong> Es tu línea defensiva y de reserva (4 espacios). Los Pokémon aquí están seguros del combate directo (no pueden atacar ni ser atacados de forma normal), pero sí pueden ser movidos a la Vanguardia a un espacio vacío durante tu Fase Principal haciendo clic en ellos y seleccionando "Mover al Frente".</li>
+            </ul>
+
+            <h4>3. Flujo del Turno</h4>
+            <p>Cada turno se divide en cuatro fases estrictas. Presta atención al indicador central para saber qué acciones están permitidas:</p>
+            <ul>
+              <li><strong>Fase de Robo (Draw Phase):</strong> Al inicio de tu turno, robas automáticamente 1 carta de tu mazo hacia tu mano. <em>Regla de Agotamiento (Deck Out):</em> Si al inicio de tu turno debes robar una carta y tu mazo está vacío, pierdes automáticamente la partida.</li>
+              <li><strong>Fase Principal (Main Phase):</strong> Tu fase de preparación. Aquí puedes:
+                <ul class="nested-list">
+                  <li>Invocar Pokémon desde tu mano a cualquier espacio vacío (Vanguardia o Retaguardia).</li>
+                  <li>Activar cartas de Magia desde tu mano.</li>
+                  <li>Colocar cartas Trampa boca abajo en el tablero.</li>
+                  <li>Cambiar la posición de batalla de tus Pokémon (Ataque a Defensa, o viceversa) o moverlos de Retaguardia a Vanguardia. (Nota: Un Pokémon recién invocado no puede cambiar su posición en ese mismo turno).</li>
+                </ul>
+              </li>
+              <li><strong>Fase de Batalla (Battle Phase):</strong> Tu fase ofensiva. Selecciona a un Pokémon de tu Vanguardia (que esté en Posición de Ataque) y elige a tu objetivo enemigo. <em>Nota de Balance:</em> El jugador que tiene el primer turno de la partida no tiene permitido declarar ataques durante su primer turno.</li>
+              <li><strong>Fase Final (End Phase):</strong> Termina tu turno y le cede el paso al rival.</li>
+            </ul>
+
+            <h4>4. Reglas de Combate, Daño y Tipos</h4>
+            <p>El daño se calcula de forma automática considerando el Ataque (ATK) del agresor contra la Defensa (DEF) o los Puntos de Vida (HP) del defensor.</p>
+            <ul>
+              <li><strong>Condición de Victoria:</strong> El primer jugador en reducir los LP (Puntos de Vida) del rival a 0, gana la partida.</li>
+              <li><strong>Daño a LP:</strong> Si el rival no tiene defensores en su Vanguardia, puedes asestarle un Ataque Directo, restando el valor del ATK directamente a los 4000 LP iniciales del jugador.</li>
+              <li><strong>Fatiga:</strong> Cada Pokémon solo puede atacar una vez por turno. Una vez que ataca, la carta se volverá gris indicando que está exhausta. (Aún puedes pasar el cursor sobre ella para leer sus estadísticas y su HP).</li>
+            </ul>
+
+            <div class="type-chart-box">
+              <h4>¡La Tabla de los 18 Tipos!</h4>
+              <p>El juego integra las fortalezas y debilidades de los 18 tipos elementales oficiales de Pokémon. Al atacar, el motor evaluará el tipo del agresor contra el tipo principal del defensor:</p>
+              <ul>
+                <li><strong>Súper Efectivo (Daño x2):</strong> Si tienes ventaja de tipo (Ej. Fuego vs Planta), tu ataque golpeará con el doble de fuerza.</li>
+                <li><strong>Poco Efectivo (Daño x0.5):</strong> Si tienes desventaja (Ej. Agua vs Planta), tu ataque perderá la mitad de su fuerza.</li>
+                <li><strong>Inmunidad (Daño 0):</strong> Algunos tipos no reciben daño en absoluto (Ej. Normal vs Fantasma, o Eléctrico vs Tierra).</li>
+              </ul>
+              <p><em>Nota:</em> Al asestar un golpe afectado por la tabla de tipos, el juego te lo notificará al instante con un letrero flotante animado del color representativo de tu elemento, ¡justo encima del defensor!</p>
+            </div>
+
+            <h4>5. Uso de Magias (Ayudas) y Trampas</h4>
+            <ul>
+              <li><strong>Ayudas (Magias):</strong> Estas cartas se activan directamente desde tu mano durante tu Fase Principal.
+                <br><em>Ejemplo ("Poción Máxima"):</em> Al jugarla, el juego entrará en un modo de "Selección de Objetivo". Haz clic en un Pokémon herido en tu tablero para curarlo a su HP máximo sin consumir los LP de tu jugador.
+              </li>
+              <li><strong>Trampas:</strong> Las trampas se arrastran o se juegan en el tablero boca abajo. Permanecerán ocultas al rival hasta que su condición ("disparador") se cumpla.
+                <br><em>Ejemplo ("Agujero Trampa"):</em> Si la colocas, saltará automáticamente e interrumpirá al rival cuando este intente invocar una criatura poderosa, destruyéndola al instante.
+              </li>
+            </ul>
+          </div>
         </div>
         <button class="modal-close-btn" (click)="closeHelpModal()">CERRAR</button>
       </div>

@@ -334,10 +334,66 @@
 
 .modal-content {
   color: #fff;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   line-height: 1.6;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   width: 100%;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+/* Estilos de scrollbar para el modal */
+.modal-content::-webkit-scrollbar {
+  width: 8px;
+}
+.modal-content::-webkit-scrollbar-track {
+  background: #222;
+  border-radius: 4px;
+}
+.modal-content::-webkit-scrollbar-thumb {
+  background: #ff003c;
+  border-radius: 4px;
+}
+
+.modal-content h3 {
+  color: #00ff7f;
+  font-size: 1.8rem;
+  margin-top: 0;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  transform: skewX(-5deg);
+}
+
+.modal-content h4 {
+  color: #00e5ff;
+  font-size: 1.3rem;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.modal-content p {
+  margin-bottom: 15px;
+}
+
+.help-divider {
+  border: 0;
+  height: 2px;
+  background-image: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.5), transparent);
+  margin: 30px 0;
+}
+
+.type-chart-box {
+  background: rgba(0, 0, 0, 0.5);
+  border: 2px solid #555;
+  padding: 15px;
+  margin: 20px 0;
+  border-left: 4px solid #ffe600;
+}
+
+.nested-list {
+  margin-top: 10px;
+  list-style-type: circle !important;
 }
 
 .modal-content ul {

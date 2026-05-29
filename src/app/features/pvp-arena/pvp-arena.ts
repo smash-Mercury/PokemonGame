@@ -462,6 +462,9 @@ export class PvpArena implements OnInit, OnDestroy {
         this.state.winner = 'player1';
         this.activatedMagicMessage = '¡El oponente se ha desconectado o rendido!';
         this.cdr.detectChanges();
+        if (!this.hasSavedResult) {
+          this.saveMatchResult();
+        }
         break;
     }
   }

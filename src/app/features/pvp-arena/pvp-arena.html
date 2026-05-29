@@ -195,50 +195,50 @@
        HUD CENTRAL
   ══════════════════════════════════════════════════════════ -->
   <div class="battle-hud">
+    <div class="hud-content-wrapper">
+      <!-- LP del Jugador (izquierda/centro) -->
+      <div class="lp-panel lp-player" [class.lp-danger]="state.playerLp <= 1000" [class.lp-critical]="state.playerLp <= 500">
+        <span class="lp-label">{{ playerName }} LP</span>
+        <span class="lp-value">{{ state.playerLp }}</span>
+      </div>
 
-    <!-- LP del Jugador (izquierda/centro) -->
-    <div class="lp-panel lp-player" [class.lp-danger]="state.playerLp <= 1000" [class.lp-critical]="state.playerLp <= 500">
-      <span class="lp-label">{{ playerName }} LP</span>
-      <span class="lp-value">{{ state.playerLp }}</span>
+      <!-- Centro HUD -->
+      <div class="hud-center">
+        <div class="turn-indicator" [class.player-turn]="state.currentTurn === 'player1'">
+          {{ state.currentTurn === 'player1' ? '⚡ TU TURNO' : '🔥 TURNO RIVAL' }}
+        </div>
+        <div class="phase-indicator">
+          {{ getPhaseName(state.turnPhase) }} · T{{ state.turnNumber }}
+        </div>
+
+        <div class="ai-thinking" *ngIf="!isMyTurn && state.turnPhase !== 'DRAW_PHASE' && state.turnPhase !== 'END_PHASE'">
+          <span class="thinking-dot"></span>
+          <span class="thinking-dot"></span>
+          <span class="thinking-dot"></span>
+          Rival pensando...
+        </div>
+
+        <div class="controls" *ngIf="isMyTurn && !showCoinFlip">
+          <button class="btn-primary action-btn"
+                  (click)="nextPhase()"
+                  [disabled]="state.isGameOver">
+            Siguiente Fase ⏭️
+          </button>
+          <!-- Ataque Directo: visible en Fase de Batalla si hay atacantes pero no hay defensores -->
+          <button class="btn-direct-attack action-btn"
+                  *ngIf="state.turnPhase === 'BATTLE_PHASE' && selectedAttackerIndex !== null && !hasEnemyDefenders()"
+                  (click)="directAttack()">
+            ⚔️ Ataque Directo
+          </button>
+        </div>
+      </div>
+
+      <!-- LP del Rival (derecha/centro) -->
+      <div class="lp-panel lp-rival" [class.lp-danger]="state.rivalLp <= 1000" [class.lp-critical]="state.rivalLp <= 500">
+        <span class="lp-label">{{ rivalName }} LP</span>
+        <span class="lp-value">{{ state.rivalLp }}</span>
+      </div>
     </div>
-
-    <!-- Centro HUD -->
-    <div class="hud-center">
-      <div class="turn-indicator" [class.player-turn]="state.currentTurn === 'player1'">
-        {{ state.currentTurn === 'player1' ? '⚡ TU TURNO' : '🔥 TURNO RIVAL' }}
-      </div>
-      <div class="phase-indicator">
-        {{ getPhaseName(state.turnPhase) }} · T{{ state.turnNumber }}
-      </div>
-
-      <div class="ai-thinking" *ngIf="!isMyTurn && state.turnPhase !== 'DRAW_PHASE' && state.turnPhase !== 'END_PHASE'">
-        <span class="thinking-dot"></span>
-        <span class="thinking-dot"></span>
-        <span class="thinking-dot"></span>
-        Rival pensando...
-      </div>
-
-      <div class="controls" *ngIf="isMyTurn && !showCoinFlip">
-        <button class="btn-primary action-btn"
-                (click)="nextPhase()"
-                [disabled]="state.isGameOver">
-          Siguiente Fase ⏭️
-        </button>
-        <!-- Ataque Directo: visible en Fase de Batalla si hay atacantes pero no hay defensores -->
-        <button class="btn-direct-attack action-btn"
-                *ngIf="state.turnPhase === 'BATTLE_PHASE' && selectedAttackerIndex !== null && !hasEnemyDefenders()"
-                (click)="directAttack()">
-          ⚔️ Ataque Directo
-        </button>
-      </div>
-    </div>
-
-    <!-- LP del Rival (derecha/centro) -->
-    <div class="lp-panel lp-rival" [class.lp-danger]="state.rivalLp <= 1000" [class.lp-critical]="state.rivalLp <= 500">
-      <span class="lp-label">{{ rivalName }} LP</span>
-      <span class="lp-value">{{ state.rivalLp }}</span>
-    </div>
-
   </div>
 
   <!-- Contenedor derecho para botón de rendirse (Absolute) -->

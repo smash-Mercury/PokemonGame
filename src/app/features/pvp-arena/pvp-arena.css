@@ -532,14 +532,21 @@
 .battle-hud {
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
   padding: 0.3rem 0.5rem;
   background: #0a0a0a;
   border-top: 2px solid rgba(255, 255, 255, 0.08);
   border-bottom: 2px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
-  z-index: 10;
-  gap: 2rem;
+  z-index: 50;
+}
+
+.hud-content-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 55%;
+  min-width: 700px;
 }
 
 .hud-center {
