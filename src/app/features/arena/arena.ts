@@ -7,6 +7,7 @@ import { SupabaseService } from '../../core/services/supabase';
 import { BattleState, BattleCard, TurnPhase } from '../../shared/models/battle.model';
 import { PokemonCard } from '../../shared/components/pokemon-card/pokemon-card';
 import { PokeapiService } from '../../core/services/pokeapi';
+import { HistoryService } from '../../core/services/history.service';
 import { GameCard } from '../../shared/models/game-card.model';
 
 @Component({
@@ -21,8 +22,11 @@ export class Arena implements OnInit, OnDestroy {
   private pokeapi    = inject(PokeapiService);
   private aiService  = inject(AiService);
   private supabase   = inject(SupabaseService);
+  private historyService = inject(HistoryService);
   private router     = inject(Router);
   private cdr        = inject(ChangeDetectorRef);
+
+  private hasSavedResult = false;
 
   // ── Estado de carga ─────────────────────────────────────────────────────────
   public state!: BattleState;
@@ -90,6 +94,11 @@ export class Arena implements OnInit, OnDestroy {
     this.battleService.state$.subscribe(state => {
       this.state = state;
       this.cdr.detectChanges();
+
+      // Cuando la partida termina, guardamos el resultado
+      if (this.state.isGameOver && !this.hasSavedResult) {
+        this.saveMatchResult();
+      }
     });
 
     this.battleService.damageFeedback$.subscribe(feedback => {
@@ -175,8 +184,9 @@ export class Arena implements OnInit, OnDestroy {
         throw new Error('Error crítico: Las cartas no pudieron resolverse desde la PokeAPI.');
       }
 
-      this.originalPlayerDeck = [...playerDeck];
-      this.originalEnemyDeck = [...enemyDeck];
+      // Hacemos un Deep Copy para el historial, así evitamos que los objetos muten durante la partida
+      this.originalPlayerDeck = structuredClone(playerDeck);
+      this.originalEnemyDeck = structuredClone(enemyDeck);
 
       console.log('4. Cartas obtenidas. Iniciando juego...');
       this.battleService.startGame(playerDeck, enemyDeck);
@@ -202,6 +212,32 @@ export class Arena implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.aiService.stopListening();
     this.battleService.resetGame(); // Limpieza del estado al salir
+  }
+
+  // ── Historial de Partidas ────────────────────────────────────────────────────
+  private async saveMatchResult() {
+    this.hasSavedResult = true;
+    try {
+      const { data: { session } } = await this.supabase.client.auth.getSession();
+      if (!session) return;
+      
+      const resultado = this.state.winner === 'player1' ? 'Victoria' : 'Derrota';
+      // Por ahora siempre es IA en este modo
+      const tipoPartida = 'IA'; 
+      const oponenteName = this.rivalName; // 'IARival'
+
+      await this.historyService.guardarResultadoPartida({
+        partida_id: crypto.randomUUID(), // Generamos un ID único para la partida
+        user_id: session.user.id,
+        tipo_partida: tipoPartida,
+        oponente: oponenteName,
+        resultado: resultado,
+        cartas_utilizadas: this.originalPlayerDeck, // Pasamos el mazo original de 20 cartas
+        cartas_oponente: this.originalEnemyDeck
+      });
+    } catch (e) {
+      console.error('Error procesando el guardado de la partida:', e);
+    }
   }
 
   // ── Sorteo de turno ──────────────────────────────────────────────────────────

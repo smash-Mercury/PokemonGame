@@ -95,7 +95,8 @@ export class PokemonCard {
     if (tipo === 'ayuda') return 'Magia: Altera el campo de batalla a tu favor.';
     if (tipo === 'trampa') return 'Trampa: Sorprende a tu rival con efectos inesperados.';
     
-    const typesStr = this.card.types.map(t => t.toUpperCase()).join(' / ');
+    const safeTypes = this.card.types || ['normal'];
+    const typesStr = safeTypes.map(t => t.toUpperCase()).join(' / ');
     return `Un Pokémon de tipo ${typesStr} muy hábil y respetado en el campo de batalla.`;
   }
 

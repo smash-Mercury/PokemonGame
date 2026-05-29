@@ -8,6 +8,7 @@ import { PokemonCard } from '../../shared/components/pokemon-card/pokemon-card';
 import { PokeapiService } from '../../core/services/pokeapi';
 import { GameCard } from '../../shared/models/game-card.model';
 import { PvpMatchService } from '../../core/services/pvp-match.service';
+import { HistoryService } from '../../core/services/history.service';
 
 @Component({
   selector: 'app-pvp-arena',
@@ -20,9 +21,13 @@ export class PvpArena implements OnInit, OnDestroy {
   public battleService = inject(BattleService);
   private pokeapi    = inject(PokeapiService);
   private pvpMatch   = inject(PvpMatchService);
+  private historyService = inject(HistoryService);
+  private supabase   = inject(SupabaseService);
   private router     = inject(Router);
   private cdr        = inject(ChangeDetectorRef);
   private ngZone     = inject(NgZone);
+
+  private hasSavedResult = false;
 
   // ── Estado de carga ─────────────────────────────────────────────────────────
   public state!: BattleState;
@@ -91,6 +96,10 @@ export class PvpArena implements OnInit, OnDestroy {
     this.battleService.state$.subscribe(state => {
       this.state = state;
       this.cdr.detectChanges();
+
+      if (this.state.isGameOver && !this.hasSavedResult) {
+        this.saveMatchResult();
+      }
     });
 
     if (this.pvpMatch.channel) {
@@ -159,8 +168,9 @@ export class PvpArena implements OnInit, OnDestroy {
         throw new Error('Error crítico: Las cartas no pudieron resolverse desde la PokeAPI.');
       }
 
-      this.originalPlayerDeck = [...playerDeck];
-      this.originalEnemyDeck = [...enemyDeck];
+      // Snapshot profundo para evitar mutaciones durante la partida
+      this.originalPlayerDeck = structuredClone(playerDeck);
+      this.originalEnemyDeck = structuredClone(enemyDeck);
 
       if (this.pvpMatch.isHost) {
         console.log('5. Soy el Host. Barajando mazos y transmitiendo SYNC_DECKS...');
@@ -258,6 +268,31 @@ export class PvpArena implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.battleService.resetGame();
     this.pvpMatch.leaveRoom();
+  }
+
+  // ── Historial de Partidas ────────────────────────────────────────────────────
+  private async saveMatchResult() {
+    this.hasSavedResult = true;
+    try {
+      const { data: { session } } = await this.supabase.client.auth.getSession();
+      if (!session) return;
+      
+      const resultado = this.state.winner === 'player1' ? 'Victoria' : 'Derrota';
+      const tipoPartida = 'PvP'; 
+      const oponenteName = this.pvpMatch.opponentUsername || 'Oponente PvP';
+
+      await this.historyService.guardarResultadoPartida({
+        partida_id: this.pvpMatch.currentRoomId || crypto.randomUUID(),
+        user_id: session.user.id,
+        tipo_partida: tipoPartida,
+        oponente: oponenteName,
+        resultado: resultado,
+        cartas_utilizadas: this.originalPlayerDeck,
+        cartas_oponente: this.originalEnemyDeck
+      });
+    } catch (e) {
+      console.error('Error procesando el guardado de la partida:', e);
+    }
   }
 
   // ── Sincronización PvP ───────────────────────────────────────────────────────

@@ -21,6 +21,7 @@ export class PvpMatchService {
   
   public opponentDeck: GameCard[] = [];
   public myDeckIds: number[] = []; // IDs from DB
+  public opponentUsername: string | null = null;
   
   private disconnectTimeout: any;
 
@@ -87,6 +88,7 @@ export class PvpMatchService {
           if (opponent && opponent.deckIds) {
             console.log('Mazo del oponente recuperado de Presence:', opponent.deckIds.length, 'cartas.');
             this.opponentDeckIds = opponent.deckIds;
+            this.opponentUsername = opponent.user || opponent.username || null;
             this._matchState.next('READY');
           }
         } else if (this._matchState.value === 'READY' && users.length < 2) {

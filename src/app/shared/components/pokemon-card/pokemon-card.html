@@ -1,9 +1,9 @@
 <div class="card-container" 
      [class.trampa-propia-seteada]="isPropiaSeteada"
      [style.transform]="isHovered ? 'perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) scale(1.05)' : 'perspective(1000px) rotateX(0deg) rotateY(0deg)'"
-     [style.--type-color-oklch]="getTypeOklch(card.types[0])"
-     [style.--type-color]="getTypeColor(card.types[0])"
-     [style.--card-bg]="getPastelBgColor(card.types[0])">
+     [style.--type-color-oklch]="getTypeOklch(card.types?.[0] || 'normal')"
+     [style.--type-color]="getTypeColor(card.types?.[0] || 'normal')"
+     [style.--card-bg]="getPastelBgColor(card.types?.[0] || 'normal')">
   
   <!-- Glare (Reflejo holográfico) -->
   <div class="glare-overlay" 
@@ -26,8 +26,8 @@
       </div>
       <div class="header-right">
         <span class="hp-badge" *ngIf="!card.tipoCarta || card.tipoCarta === 'pokemon'">{{ card.hp }}<span class="hp-label">HP</span></span>
-        <span class="type-icon-badge" [style.background-color]="getTypeColor(card.types[0])">
-          {{ card.tipoCarta === 'ayuda' ? 'MAGIA' : card.tipoCarta === 'trampa' ? 'TRAMPA' : card.types[0] | uppercase }}
+        <span class="type-icon-badge" [style.background-color]="getTypeColor(card.types?.[0] || 'normal')">
+          {{ card.tipoCarta === 'ayuda' ? 'MAGIA' : card.tipoCarta === 'trampa' ? 'TRAMPA' : (card.types?.[0] | uppercase) || 'NORMAL' }}
         </span>
       </div>
     </div>
@@ -60,14 +60,14 @@
     <!-- Habilidad Especial para Pokémon -->
     <div class="ability-box" *ngIf="!card.tipoCarta || card.tipoCarta === 'pokemon'">
       <span class="ability-title">Habilidad Especial</span>
-      <p class="ability-name">{{ card.specialAbility | titlecase }}</p>
+      <p class="ability-name">{{ (card.specialAbility || 'Ataque Rápido') | titlecase }}</p>
     </div>
   
     <!-- Pie de Carta -->
     <div class="card-footer">
       <p class="flavor-text"><em>{{ getFlavorText() }}</em></p>
       <div class="footer-meta">
-        <span class="card-id">#{{ card.id.toString().padStart(3, '0') }}</span>
+        <span class="card-id" *ngIf="card.id">#{{ card.id.toString().padStart(3, '0') }}</span>
       </div>
     </div>
   </div>

@@ -164,21 +164,29 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  /* Allow cards to pop out without being clipped */
+  padding-bottom: 2rem;
+  padding-top: 1rem;
 }
 
-.mini-card {
-  width: 40px;
-  height: 56px;
-  background: #000;
-  border: 1px solid #444;
-  border-radius: 2px;
-  overflow: hidden;
+.mini-card-wrapper {
+  /* The original card is large, we scale it down drastically */
+  transform: scale(0.35);
+  transform-origin: top left;
+  /* We manually reserve space for the scaled card to avoid overlapping siblings when not hovering.
+     A typical PokemonCard is ~200px wide, 300px high. Scaled by 0.35, it's ~70x105. */
+  width: 70px;
+  height: 105px;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  z-index: 1;
 }
 
-.mini-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.mini-card-wrapper:hover {
+  transform: scale(1.2);
+  z-index: 100;
+  /* Lift up effect */
+  margin-top: -30px;
 }
 
 /* ════════════════════════════════════

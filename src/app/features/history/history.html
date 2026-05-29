@@ -31,10 +31,19 @@
       </div>
 
       <div class="cartas-usadas" *ngIf="partida.cartas_utilizadas && partida.cartas_utilizadas.length > 0">
-        <h3>Cartas Utilizadas</h3>
+        <h3>Tu Mazo</h3>
         <div class="cartas-grid">
-          <div class="mini-card" *ngFor="let carta of partida.cartas_utilizadas">
-            <img [src]="carta.image" [alt]="carta.name" [title]="carta.name">
+          <div class="mini-card-wrapper" *ngFor="let carta of partida.cartas_utilizadas">
+            <app-pokemon-card [card]="carta" [forceFaceUp]="true"></app-pokemon-card>
+          </div>
+        </div>
+      </div>
+      
+      <div class="cartas-usadas" *ngIf="partida.cartas_oponente && partida.cartas_oponente.length > 0">
+        <h3 style="margin-top: 1.5rem;">Mazo del Oponente</h3>
+        <div class="cartas-grid">
+          <div class="mini-card-wrapper" *ngFor="let carta of partida.cartas_oponente">
+            <app-pokemon-card [card]="carta" [forceFaceUp]="true"></app-pokemon-card>
           </div>
         </div>
       </div>
