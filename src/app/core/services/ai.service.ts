@@ -172,7 +172,7 @@ export class AiService implements OnDestroy {
       let stateMoved = this.battleService.currentState;
       for (let i = 0; i < stateMoved.player2.rearguard.length; i++) {
         const card = stateMoved.player2.rearguard[i];
-        if (card && card.tipoCarta === 'pokemon' && !card.hasChangedPosition) {
+        if (card && (!card.tipoCarta || card.tipoCarta === 'pokemon') && !card.hasChangedPosition) {
           const emptyVanguardIdx = stateMoved.player2.vanguard.findIndex(c => c === null);
           if (emptyVanguardIdx !== -1) {
             stateMoved.player2.vanguard[emptyVanguardIdx] = card;

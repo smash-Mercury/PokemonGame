@@ -63,6 +63,18 @@
     </div>
   </div>
 
+  <!-- ── SURRENDER MODAL OVERLAY ────────────────────────────────────── -->
+  <div class="surrender-modal-overlay" *ngIf="isSurrenderModalOpen">
+    <div class="surrender-modal">
+      <h2>¿SEGURO QUE QUIERES RENDIRTE?</h2>
+      <p>ESTO CONTARÁ COMO UNA DERROTA.</p>
+      <div class="surrender-btn-group">
+        <button class="btn-confirm-surrender" (click)="confirmSurrender()">SÍ, RENDIRME</button>
+        <button class="btn-cancel-surrender" (click)="cancelSurrender()">VOLVER A LA BATALLA</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ── MODAL DE POSICIÓN DE INVOCACIÓN ───────────────────────────── -->
   <div class="position-modal-overlay" *ngIf="pendingSummon">
     <div class="position-modal">
@@ -194,6 +206,15 @@
           ⚔️ Ataque Directo
         </button>
       </div>
+    </div>
+
+    <!-- Contenedor derecho para botón de rendirse (Absolute) -->
+    <div class="surrender-container">
+      <button class="btn-surrender action-btn"
+              *ngIf="!state.isGameOver"
+              (click)="openSurrenderModal()">
+        🏳️ RENDIRSE
+      </button>
     </div>
 
     <!-- LP del Rival (derecha) -->

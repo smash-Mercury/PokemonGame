@@ -58,6 +58,8 @@ export class Arena implements OnInit, OnDestroy {
   public pendingBuffSelection = false;
   public pendingEnemyReturnSelection = false;
   public pendingHealSelection = false;
+  
+  public isSurrenderModalOpen = false;
 
   public activeFeedbacks: { id: number, text: string, color: string, targetPlayer: string, targetRow: string, targetIndex: number }[] = [];
   private feedbackIdCounter = 0;
@@ -747,5 +749,33 @@ export class Arena implements OnInit, OnDestroy {
 
   getFeedback(player: string, row: string, index: number) {
     return this.activeFeedbacks.find(fb => fb.targetPlayer === player && fb.targetRow === row && fb.targetIndex === index);
+  }
+
+  // ── Rendición ────────────────────────────────────────────────────────────────
+  openSurrenderModal() {
+    this.isSurrenderModalOpen = true;
+  }
+
+  cancelSurrender() {
+    this.isSurrenderModalOpen = false;
+  }
+
+  async confirmSurrender() {
+    this.isSurrenderModalOpen = false;
+    const state = this.battleService.currentState;
+    // Setear LP a 0 y forzar derrota
+    state.playerLp = 0;
+    state.isGameOver = true;
+    state.winner = 'player2';
+    
+    // Detener cualquier temporizador o turno activo de la IA
+    this.aiService.stopListening();
+    
+    // Actualizar el estado visual
+    this.battleService['battleState'].next({ ...state });
+    this.cdr.detectChanges();
+
+    // Guardar en el historial
+    await this.saveMatchResult();
   }
 }
